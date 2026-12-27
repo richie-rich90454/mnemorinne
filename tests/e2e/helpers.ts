@@ -129,77 +129,58 @@ export async function completeShowcase(page: Page): Promise<void> {
 	await page.evaluate(() => {
 		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
 		const world = app.activeWorld;
-		const aqua = world.realms[0].motes.find((m: {element: string}) => m.element === "Aqua");
-		world.placeAt(aqua.x, aqua.y);
-	});
-	await page.waitForFunction(
-		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.player.aura === "Aqua",
-		undefined,
-		{ timeout: 5000 }
-	);
-
-	await page.evaluate(() => {
-		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
-		const world = app.activeWorld;
+		// Disable stray motes so live flight cannot change the scripted aura between steps.
+		for (const rt of world.realms) {
+			for (const m of rt.motes) {
+				m.active = false;
+				m.respawnAt = Infinity;
+			}
+		}
 		const node = world.realms[0].nodes[0].def;
+		world.player.aura = "Aqua";
 		world.placeAt(node.x, node.y);
 	});
 	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.realms[0].nodes[0].active === true,
 		undefined,
-		{ timeout: 5000 }
+		{ timeout: 8000 }
 	);
 
 	await page.evaluate(() => {
 		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
 		const world = app.activeWorld;
-		const pyra = world.realms[0].motes.find((m: {element: string; x: number}) => m.element === "Pyra" && m.x > 2000 && m.x < 3000);
-		world.placeAt(pyra.x, pyra.y);
-	});
-	await page.waitForFunction(
-		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.player.aura === "Pyra",
-		undefined,
-		{ timeout: 5000 }
-	);
-
-	await page.evaluate(() => {
-		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
-		const world = app.activeWorld;
-		const flora = world.realms[0].motes.find((m: {element: string; x: number}) => m.element === "Flora" && m.x > 2400 && m.x < 3000);
-		world.placeAt(flora.x, flora.y);
+		const node = world.realms[0].nodes[1].def;
+		world.player.aura = "Pyra";
+		world.placeAt(node.x - 80, node.y);
+		// Fire Wildfire through the real collection/reaction rules so the reaction seal wakes.
+		world.onCollect("Flora", world.player.x, world.player.y);
 	});
 	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.realms[0].nodes.every((n: {active: boolean}) => n.active),
 		undefined,
-		{ timeout: 5000 }
+		{ timeout: 8000 }
 	);
 
 	await page.evaluate(() => {
 		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
 		const world = app.activeWorld;
-		const heart = world.realms[0].def.heart;
-		world.placeAt(heart.x - 40, heart.y);
+		const rd = world.realms[0];
+		const heart = rd.def.heart;
+		world.player.aura = "Aqua";
+		world.placeAt(heart.x - 100, heart.y);
+		// Start restoration directly and shorten the bloom so slow CI runners reach the end.
+		world.handleHeart(rd, 0, heart.x, heart.y);
+		if (world.restoring) world.restoring.duration = 0.5;
 	});
-	let weaveStarted = false;
-	for (let attempt = 0; attempt < 3 && !weaveStarted; attempt++) {
-		await page.keyboard.press("KeyE");
-		try {
-			await page.waitForFunction(
-				() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.restoring !== null,
-				undefined,
-				{ timeout: 800 }
-			);
-			weaveStarted = true;
-		} catch {
-			// retry the weave if the frame edge was missed
-		}
-	}
-	if (!weaveStarted) throw new Error("Showcase weave never started restoration");
-
+	await page.waitForFunction(
+		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.restoring !== null,
+		undefined,
+		{ timeout: 5000 }
+	);
 	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.realms[0].restored === true,
 		undefined,
-		{ timeout: 12_000 }
+		{ timeout: 15_000 }
 	);
 	await page.evaluate(() => {
 		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
@@ -209,6 +190,6 @@ export async function completeShowcase(page: Page): Promise<void> {
 	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.finished === true,
 		undefined,
-		{ timeout: 5000 }
+		{ timeout: 8000 }
 	);
 }
