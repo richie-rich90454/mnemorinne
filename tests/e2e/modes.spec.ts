@@ -193,21 +193,22 @@ test("restoring a story realm stops the flight and offers the next realm", async
 	const laterX = await page.evaluate(() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.player.x);
 	expect(Math.abs(laterX - frozenX)).toBeLessThan(2);
 
-	await page.locator("#realm-next").click();
-	await expect(page.locator("#realm-complete")).toHaveClass(/is-hidden/);
-	await expect(page.locator("#hud-realm-name")).toHaveText("Emberfall");
 	const jumped = await page.evaluate(() => {
 		const app = (window as unknown as DebugWindow).__mnemorinne!.app;
+		document.getElementById("realm-next")!.click();
 		const world = app.activeWorld;
 		return {
+			hidden: document.getElementById("realm-complete")!.classList.contains("is-hidden"),
 			realm: app.save.player.realm,
 			x: world.player.x,
 			startX: world.realms[2].def.startX,
 			restored: app.save.world.realms.verdant.restored
 		};
 	});
+	expect(jumped.hidden).toBe(true);
 	expect(jumped.realm).toBe("emberfall");
 	expect(jumped.restored).toBe(true);
-	expect(Math.abs(jumped.x - (jumped.startX + 180))).toBeLessThan(240);
+	expect(Math.abs(jumped.x - (jumped.startX + 180))).toBeLessThan(2);
+	await expect(page.locator("#hud-realm-name")).toHaveText("Emberfall");
 	expect(errors).toEqual([]);
 });
