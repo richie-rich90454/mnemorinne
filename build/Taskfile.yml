@@ -62,9 +62,11 @@ tasks:
       - wails3 update build-assets -name "{{.APP_NAME}}" -binaryname "{{.APP_NAME}}" -config config.yml -dir .
 
   build:server:
-    summary: Builds the Wails v3 server-mode binary with embedded dist and API
+    summary: Builds the Wails v3 server-mode binary with embedded dist and API (CGO-free)
     deps:
       - task: build:frontend
+    env:
+      CGO_ENABLED: "0"
     cmds:
       - go build -tags "wails,server,production" -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}" .
 
@@ -77,6 +79,8 @@ tasks:
 
   build:std-server:
     summary: Builds the standard pure-Go dist server (no Wails/GUI dependencies)
+    env:
+      CGO_ENABLED: "0"
     cmds:
       - go build -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/lostrealms-server{{exeExt}}" .
 

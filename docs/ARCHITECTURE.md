@@ -41,7 +41,7 @@ One repository root holds every entry point. Build tags select the target; `dist
 |---|---|---|---|---|---|
 | `pnpm build` | n/a | client only | emits `dist/` | none | any static host |
 | `go build .` | none | `main.go` | `./dist` on disk | full `/api/v1` + share routes | any Go OS/arch, no CGO |
-| `go build -tags "wails,server" .` | `wails,server` | `app_wails_server.go` | embedded via `assets_wails.go` | full, mounted as Wails asset middleware | any Go OS/arch, no GUI libraries |
+| `CGO_ENABLED=0 go build -tags "wails,server" .` | `wails,server` | `app_wails_server.go` | embedded via `assets_wails.go` | full, mounted as Wails asset middleware | any Go OS/arch, no GUI libraries |
 | `wails3 build` | `wails` (+ `production`, set by the Taskfiles) | `app_wails.go` | embedded | none (native service only) | Windows, macOS, Linux |
 | `wails3 task android:package` / `ios:package` | `wails` | `app_wails.go` | embedded | none | Android, iOS |
 
@@ -223,7 +223,7 @@ Report vulnerabilities privately through the process in [SECURITY.md](../SECURIT
 
 ## Build and delivery
 
-- **CI (`.github/workflows/ci.yml`).** Three jobs: `web` (pnpm install, `pnpm build`, `vitest run`, uploads `dist`), `go` (gofmt check, `go vet ./...`, `go test ./...`), and `server` (downloads `dist`, builds the standard server and the `wails,server` binary, then smoke-tests `/health` and `/` on both). The vitest step passes with no test files so the job works while client tests are still landing.
+- **CI (`.github/workflows/ci.yml`).** Jobs: `web` (pnpm install, `pnpm build`, `pnpm test` running 54 Vitest tests including Go golden-vector parity, uploads `dist`), `e2e` (downloads `dist`, installs Chromium, runs Playwright smoke/mobile/Go-verified daily-trial tests), `go` (gofmt check, `go vet ./...`, `go test ./...`), and `server` (downloads `dist`, builds the standard server and the CGO-free `wails,server,production` binary, then smoke-tests `/health` and `/` on both). The desktop and mobile builds live in the release workflow; `build/` holds the Wails Taskfiles and platform projects.
 - **Pages (`.github/workflows/deploy.yml`).** On pushes to `main`, builds `dist/` with pnpm and deploys it to GitHub Pages.
 - **Release (`.github/workflows/release.yml`).** Triggered by `v*` tags or manual dispatch with a tag. Packages the static bundle as a zip; cross-compiles the standard server with `CGO_ENABLED=0`, `-trimpath`, and stripped symbols for Linux (amd64, arm64), Windows (amd64), and macOS (amd64, arm64), stamping `main.version`; builds Wails desktop apps on Windows, macOS, and Ubuntu 24.04 (installing the Wails CLI and, on Linux, `libgtk-4-dev` and `libwebkitgtk-6.0-dev`) and archives `bin/`; then collects everything, writes `SHA256SUMS.txt`, and publishes the GitHub Release. The release job runs whenever the web and server jobs succeed, even if a desktop platform fails, so a packaging problem on one OS does not block the web and server assets.
 - **Containers.** `Dockerfile` builds a distroless image around the standard server (`PORT=6008`, `DIST_DIR=/dist`, `LEADERBOARD_PATH=/data/leaderboard.json`); `build/docker/Dockerfile.server` builds the Wails server-mode binary (`WAILS_SERVER_HOST=0.0.0.0`, `WAILS_SERVER_PORT=6008`) and expects `dist/` to exist before `docker build`. Neither image is published to a registry by CI.

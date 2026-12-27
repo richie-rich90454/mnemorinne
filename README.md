@@ -101,7 +101,7 @@ pnpm start                  # standard Go server at http://localhost:6008
 
 # Server targets (run pnpm build first; every target serves or embeds dist/)
 go build -o lostrealms-server .                             # standard server: dist/ + API
-go build -tags "wails,server" -o lostrealms-wails-server .  # Wails server mode: assets embedded
+CGO_ENABLED=0 go build -tags "wails,server" -o lostrealms-wails-server .  # Wails server mode: assets embedded
 go run .                                                    # quick local run of the standard server
 
 # Desktop and mobile (Wails v3.2)
@@ -119,7 +119,7 @@ wails3 task ios:package
 |---|---|---|---|
 | Static site | `pnpm build` | `dist/`, relative URLs, self-hosted fonts and audio | Node 24 + pnpm 12 |
 | Standard server | `go build .` | `./dist` on disk | Go 1.26+ only |
-| Wails server mode | `go build -tags "wails,server" .` | Embedded in the binary | Go 1.26+ only, no GUI libraries |
+| Wails server mode | `CGO_ENABLED=0 go build -tags "wails,server" .` | Embedded in the binary | Go 1.26+ only, no GUI libraries |
 | Desktop app | `wails3 build` | Embedded in the app | Go, Wails v3.2, platform C toolchain and WebView |
 | Mobile app | `wails3 task android:package` / `ios:package` | Embedded in the app | Android SDK/NDK, or macOS and Xcode for iOS |
 
@@ -154,7 +154,7 @@ wails3 task ios:package
                        internal/app         native platform info and haptics (Wails)
 ```
 
-One more target shares the server column: `go build -tags "wails,server" .` embeds `dist/` in a pure-Go Wails server-mode binary and mounts the same HTTP API and share routes through the Wails asset server.
+One more target shares the server column: `CGO_ENABLED=0 go build -tags "wails,server" .` embeds `dist/` in a pure-Go Wails server-mode binary and mounts the same HTTP API and share routes through the Wails asset server.
 
 The repository keeps a single root layout: `dist/` is the contract between every target. The static build, the standard server, and every Wails shell serve the same client from the same output. Wails adapts to that layout by embedding `dist/` instead of maintaining a separate app tree.
 

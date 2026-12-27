@@ -153,10 +153,14 @@ jobs:
           path: dist
 
       - name: Build standard server
+        env:
+          CGO_ENABLED: "0"
         run: go build -trimpath -o bin/lostrealms-server .
 
       - name: Build Wails server mode
-        run: go build -tags "wails,server" -trimpath -o bin/lostrealms-wails-server .
+        env:
+          CGO_ENABLED: "0"
+        run: go build -tags "wails,server,production" -trimpath -o bin/lostrealms-wails-server .
 
       - name: Smoke test server binaries
         run: |

@@ -28,7 +28,7 @@ The static build is served by GitHub Pages via `.github/workflows/deploy.yml`; t
 
 **Deliverables:** standard pure-Go HTTP server (`dist/` + `/api/v1` + `/health`, share page, SVG card), JSON leaderboard store with atomic writes, Wails v3.2 server mode with embedded assets, Wails desktop and mobile entries, static `dist/` deployment to GitHub Pages, pnpm/Vite/TypeScript client toolchain, CI and release workflows, Dockerfiles, and the community and architecture docs.
 
-**Exit gate:** from a clean clone, `pnpm install`, `pnpm build`, `pnpm test`, `go vet ./...`, `go test ./...`, `go build .`, and `go build -tags "wails,server" .` all succeed; the static build deploys to Pages and plays; both server binaries answer `/health` and serve the game; CI is green on `main`.
+**Exit gate:** from a clean clone, `pnpm install`, `pnpm build`, `pnpm test`, `go vet ./...`, `go test ./...`, `go build .`, and `CGO_ENABLED=0 go build -tags "wails,server" .` all succeed; the static build deploys to Pages and plays; both server binaries answer `/health` and serve the game; CI is green on `main`.
 
 ### M1 - Feel lab
 

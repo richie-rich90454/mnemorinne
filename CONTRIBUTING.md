@@ -51,7 +51,7 @@ pnpm start      # go run . -> http://localhost:6008
 | `pnpm test:e2e` | Playwright browser E2E, including a Go-verified daily Flow Trial |
 | `pnpm start` | `go run .`: standard server at http://localhost:6008 (honours `PORT`) |
 | `go build -o lostrealms-server .` | Standard server binary; serves `DIST_DIR` (default `./dist`) and `/api/v1` |
-| `go build -tags "wails,server" -o lostrealms-wails-server .` | Wails server mode with embedded assets |
+| `CGO_ENABLED=0 go build -tags "wails,server" -o lostrealms-wails-server .` | Wails server mode with embedded assets |
 | `go vet ./...` | Go static checks |
 | `go test ./...` | Go tests (Trial vectors, store, server, audio pipeline) |
 | `gofmt -l .` | List Go files that need formatting |

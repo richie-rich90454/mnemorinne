@@ -122,3 +122,6 @@ blob-report/
 .playwright/
 
 build/android/build/
+
+build/ios/gen/
+build/ios/overlay.json
