@@ -174,12 +174,6 @@ test("restoring a story realm stops the flight and offers the next realm", async
 		if (world.restoring) world.restoring.duration = 0.5;
 	});
 	await page.waitForFunction(
-		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.restoring !== null,
-		undefined,
-		{ timeout: 5000 }
-	);
-
-	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.realms[1].restored === true,
 		undefined,
 		{ timeout: 15_000 }

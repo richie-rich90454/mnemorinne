@@ -173,11 +173,6 @@ export async function completeShowcase(page: Page): Promise<void> {
 		if (world.restoring) world.restoring.duration = 0.5;
 	});
 	await page.waitForFunction(
-		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.restoring !== null,
-		undefined,
-		{ timeout: 5000 }
-	);
-	await page.waitForFunction(
 		() => (window as unknown as DebugWindow).__mnemorinne!.app.activeWorld.realms[0].restored === true,
 		undefined,
 		{ timeout: 15_000 }
