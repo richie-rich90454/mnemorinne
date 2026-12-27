@@ -163,19 +163,8 @@ func (s *Server) renderCardSVG(p cardParams) string {
 	b.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="`)
 	b.WriteString(esc("Mnemorinne: The World We Left Behind result card for " + p.name + ": " + scoreText + " points in " + p.trial))
 	b.WriteString(`">`)
-	b.WriteString(`<defs>` +
-		`<linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">` +
-		`<stop offset="0" stop-color="#04090f"/><stop offset="0.55" stop-color="#0f2233"/><stop offset="1" stop-color="#28465c"/>` +
-		`</linearGradient>` +
-		`<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">` +
-		`<stop offset="0" stop-color="#c8ecff"/><stop offset="0.45" stop-color="#1C94E9"/><stop offset="1" stop-color="#0b4f82"/>` +
-		`</linearGradient>` +
-		`<radialGradient id="glow" cx="0.76" cy="0.36" r="0.6">` +
-		`<stop offset="0" stop-color="#1C94E9" stop-opacity="0.2"/><stop offset="1" stop-color="#1C94E9" stop-opacity="0"/>` +
-		`</radialGradient>` +
-		`</defs>`)
-	b.WriteString(`<rect width="1200" height="630" fill="url(#ink)"/>`)
-	b.WriteString(`<rect width="1200" height="630" fill="url(#glow)"/>`)
+	b.WriteString(`<rect width="1200" height="630" fill="#102a44"/>`)
+	b.WriteString(`<circle cx="912" cy="227" r="300" fill="#1C94E9" fill-opacity="0.08"/>`)
 
 	stars := [][3]int{
 		{230, 84, 1}, {340, 196, 2}, {470, 72, 1}, {560, 150, 1}, {720, 110, 1},
@@ -188,13 +177,13 @@ func (s *Server) renderCardSVG(p cardParams) string {
 	b.WriteString(`<circle cx="880" cy="318" r="248" fill="none" stroke="#1C94E9" stroke-opacity="0.07" stroke-width="2"/>` +
 		`<circle cx="880" cy="318" r="196" fill="none" stroke="#1C94E9" stroke-opacity="0.05" stroke-width="1.5"/>` +
 		`<circle cx="880" cy="318" r="300" fill="none" stroke="#1C94E9" stroke-opacity="0.04" stroke-width="1.5"/>`)
-	b.WriteString(`<rect x="26" y="26" width="1148" height="578" rx="26" fill="none" stroke="url(#gold)" stroke-opacity="0.6" stroke-width="2"/>` +
+	b.WriteString(`<rect x="26" y="26" width="1148" height="578" rx="26" fill="none" stroke="#1C94E9" stroke-opacity="0.6" stroke-width="2"/>` +
 		`<rect x="36" y="36" width="1128" height="558" rx="18" fill="none" stroke="#1C94E9" stroke-opacity="0.16" stroke-width="1"/>`)
 
-	fmt.Fprintf(&b, `<text x="72" y="100" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-size="30" fill="url(#gold)" letter-spacing="0.3">Mnemorinne: The World We Left Behind</text>`)
+	fmt.Fprintf(&b, `<text x="72" y="100" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-size="30" fill="#c8ecff" letter-spacing="0.3">Mnemorinne: The World We Left Behind</text>`)
 	b.WriteString(`<text x="72" y="136" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-size="13" letter-spacing="4" fill="#a8c8de">TRIAL RESULT</text>`)
 
-	fmt.Fprintf(&b, `<text x="68" y="336" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-weight="bold" font-size="%d" fill="url(#gold)">%s</text>`, scoreSize, scoreText)
+	fmt.Fprintf(&b, `<text x="68" y="336" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-weight="bold" font-size="%d" fill="#1C94E9">%s</text>`, scoreSize, scoreText)
 	b.WriteString(`<text x="74" y="376" font-family="Noto Sans, Arial, Helvetica, sans-serif" font-size="19" letter-spacing="6" fill="#a8c8de">POINTS</text>`)
 	b.WriteString(`<line x1="72" y1="406" x2="600" y2="406" stroke="#1C94E9" stroke-opacity="0.3" stroke-width="1.5"/>`)
 
@@ -249,7 +238,7 @@ func (s *Server) renderShareHTML(p cardParams, svg, cardURL, pageURL string) str
 		":root{color-scheme:dark}" +
 		"*{box-sizing:border-box}" +
 		"body{margin:0;min-height:100vh;padding:28px 16px 48px;display:flex;flex-direction:column;align-items:center;" +
-		"background:linear-gradient(180deg,#28465C 0,#09131c 68%);color:#ffffff;" +
+		"background:#102a44;color:#ffffff;" +
 		"font-family:'Noto Sans',Arial,Helvetica,sans-serif}" +
 		"main{width:100%;max-width:960px}" +
 		".card{display:block;width:100%;height:auto;border-radius:20px;border:1px solid rgba(28,148,233,.45);" +

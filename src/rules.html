@@ -20,39 +20,45 @@
 		:root{
 			--primary-color: #28465c;
 			--accent-color: #1c94e9;
+			--bg-page: #0d2a44;
+			--bg-panel: #28465c;
+			--bg-card: rgba(10, 30, 48, .42);
+			--bg-accent: #1c94e9;
 		}
 		*, *::before, *::after{ box-sizing: border-box; }
 		html{ scroll-behavior: smooth; }
 		body{
 			margin: 0;
-			background: #000;
+			background: var(--bg-page) fixed;
 			color: #fff;
 			font-family: "Noto Sans", sans-serif;
 			font-size: 15px;
 			line-height: 1.6;
 			-webkit-font-smoothing: antialiased;
 		}
-		a{ color: var(--accent-color); }
+		a{ color: #7fd4ff; }
 		a:hover{ opacity: .8; }
 		:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; }
 
-		/* header: same solid blue bar + three notice rows as the game */
-		.site-header{ background: var(--primary-color); }
-		#page-title{ margin: 0; padding: clamp(.7rem, 2vh, 1.2rem) 12px clamp(.55rem, 1.6vh, .95rem); text-align: center; font-size: clamp(1.15rem, 3.4vw, 2rem); font-weight: 700; line-height: 1.18; }
+		/* header: same blue title bar + notice rows as the game */
+		.site-header{ position: relative; background: var(--primary-color); box-shadow: 0 3px 18px rgba(4, 14, 28, .35); }
+		.site-header::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent-color); opacity: .9; }
+		#page-title{ margin: 0; padding: clamp(.55rem, 1.4vh, .9rem) 12px clamp(.45rem, 1.1vh, .72rem); text-align: center; font-size: clamp(1.05rem, 3vw, 1.85rem); font-weight: 700; line-height: 1.18; }
 		#page-title a{ color: #fff; text-decoration: none; }
-		.notice{ margin: 0; padding: clamp(.28rem, .8vh, .46rem) 12px; text-align: center; font-size: clamp(.68rem, 1.6vw, .86rem); line-height: 1.4; border-top: 1px solid rgba(0, 0, 0, .22); }
+		.notice{ margin: 0; padding: clamp(.24rem, .65vh, .4rem) 12px; text-align: center; font-size: clamp(.68rem, 1.6vw, .86rem); line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, .12); }
 		.notice .sep{ opacity: .65; padding: 0 .25em; }
 
 		.wrap{ width: min(980px, 100%); margin: 0 auto; padding: clamp(1rem, 3vw, 1.8rem) 12px 3rem; }
 
-		.panel{ margin-top: clamp(.9rem, 2.4vw, 1.4rem); padding: clamp(1rem, 2.7vw, 1.5rem); background: var(--primary-color); border: 2px solid var(--accent-color); border-radius: clamp(.5rem, 1.4vw, .75rem); }
+		.panel{ position: relative; margin-top: clamp(.9rem, 2.4vw, 1.4rem); padding: clamp(1rem, 2.7vw, 1.5rem); background: var(--bg-panel); border: 2px solid rgba(98, 210, 255, .9); border-radius: clamp(.7rem, 1.6vw, 1rem); box-shadow: 0 16px 44px rgba(4, 14, 30, .32); overflow: hidden; }
+		.panel::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent-color); opacity: .85; pointer-events: none; }
 		.panel:first-child{ margin-top: 0; }
 		.hero{ text-align: center; }
 		.kicker{ display: block; font-size: clamp(.72rem, 1.8vw, .84rem); font-weight: 600; color: rgba(255, 255, 255, .86); }
 		.hero h1{ margin: .3rem auto 0; max-width: 20em; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 700; line-height: 1.2; color: var(--accent-color); }
 		.lede{ margin: .6rem auto 0; max-width: 46em; font-size: clamp(.88rem, 2vw, .98rem); line-height: 1.55; color: #fff; }
 		.cta-row{ display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: 1rem; }
-		.btn{ display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: clamp(.5rem, 1.6vh, .7rem) clamp(.9rem, 2.4vw, 1.25rem); border: 1px solid var(--accent-color); border-radius: .4rem; background: var(--accent-color); color: #fff; font-size: clamp(.86rem, 2vw, 1rem); font-weight: 700; line-height: 1.2; text-decoration: none; transition: opacity .2s ease; }
+		.btn{ display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: clamp(.5rem, 1.6vh, .7rem) clamp(.9rem, 2.4vw, 1.25rem); border: 1px solid #7cd3ff; border-radius: .5rem; background: var(--bg-accent); color: #fff; font-size: clamp(.86rem, 2vw, 1rem); font-weight: 700; line-height: 1.2; text-decoration: none; box-shadow: 0 6px 20px rgba(28, 148, 233, .3); transition: opacity .2s ease; }
 		.btn:hover{ opacity: .8; }
 		.btn.secondary{ background: transparent; color: #fff; }
 		.btn.secondary:hover{ opacity: 1; background: var(--accent-color); }
@@ -60,7 +66,7 @@
 		.toc a{ padding: .3em .75em; border: 1px solid var(--accent-color); border-radius: .35rem; color: #fff; text-decoration: none; font-size: .82rem; font-weight: 600; line-height: 1.4; }
 		.toc a:hover{ opacity: 1; background: var(--accent-color); }
 
-		h2{ margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 2px solid var(--accent-color); font-size: clamp(1.25rem, 3vw, 1.55rem); font-weight: 700; line-height: 1.2; color: var(--accent-color); }
+		h2{ margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 2px solid rgba(98, 210, 255, .8); font-size: clamp(1.25rem, 3vw, 1.55rem); font-weight: 700; line-height: 1.2; color: #8fe0ff; }
 		h3{ margin: .8rem 0 .3rem; font-size: .9rem; font-weight: 700; color: #fff; line-height: 1.35; }
 		p{ margin: .45rem 0; font-size: .92rem; line-height: 1.55; color: #fff; }
 		ul{ margin: .4rem 0; padding-left: 1.25rem; }
@@ -69,14 +75,14 @@
 		code{ padding: 0 .35em; border-radius: .25rem; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .35); font-family: "Noto Sans", sans-serif; font-size: .86em; color: #fff; }
 
 		.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem; }
-		.card{ padding: .7rem .85rem .8rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); }
+		.card{ padding: .7rem .85rem .8rem; border: 1px solid rgba(124, 211, 255, .6); border-radius: .6rem; background: var(--bg-card); }
 		.card h3{ margin: 0 0 .25rem; padding-bottom: .2rem; border-bottom: 1px solid rgba(28, 148, 233, .6); }
 		.card p{ margin: .2rem 0 0; font-size: .86rem; line-height: 1.55; }
 		.card p + p{ margin-top: .45rem; }
 
 		kbd{ display: inline-block; padding: 0 5px 1px; border-radius: .25rem; border: 1px solid rgba(255, 255, 255, .45); background: rgba(0, 0, 0, .35); font-family: "Noto Sans", sans-serif; font-size: .78em; font-weight: 700; line-height: 1.5; color: #fff; white-space: nowrap; }
 
-		.table-wrap{ margin-top: .6rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); overflow-x: auto; }
+		.table-wrap{ margin-top: .6rem; border: 1px solid rgba(124, 211, 255, .6); border-radius: .6rem; background: var(--bg-card); overflow-x: auto; }
 		table{ width: 100%; border-collapse: collapse; }
 		thead th{ padding: .5rem .65rem; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: rgba(0, 0, 0, .3); border-bottom: 2px solid var(--accent-color); white-space: nowrap; }
 		tbody td{ padding: .46rem .65rem; border-bottom: 1px solid rgba(255, 255, 255, .16); vertical-align: top; font-size: .86rem; line-height: 1.48; color: #fff; }
@@ -88,10 +94,10 @@
 		.plus{ font-weight: 700; white-space: nowrap; }
 
 		.elements{ display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .2rem; }
-		.el{ display: inline-flex; align-items: center; gap: .4rem; padding: .15em .65em .15em .45em; border: 1px solid var(--accent-color); border-radius: .35rem; background: rgba(0, 0, 0, .22); font-size: .8rem; font-weight: 600; color: #fff; }
+		.el{ display: inline-flex; align-items: center; gap: .4rem; padding: .15em .65em .15em .45em; border: 1px solid rgba(124, 211, 255, .6); border-radius: .35rem; background: var(--bg-card); font-size: .8rem; font-weight: 600; color: #fff; }
 		.el i{ width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
 
-		.note{ margin-top: .65rem; padding: .5rem .7rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); font-size: .88rem; line-height: 1.5; }
+		.note{ margin-top: .65rem; padding: .5rem .7rem; border: 1px solid rgba(183, 155, 255, .6); border-radius: .6rem; background: rgba(28, 148, 233, .2); font-size: .88rem; line-height: 1.5; }
 
 		footer.page-foot{ display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; margin-top: .9rem; padding: .9rem .2rem 0; font-size: .8rem; color: rgba(255, 255, 255, .82); }
 		footer.page-foot a{ color: var(--accent-color); }

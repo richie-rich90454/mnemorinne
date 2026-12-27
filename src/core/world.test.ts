@@ -301,6 +301,10 @@ describe("arcade arena", () => {
 		expect(got.some(e => e.type === "collect" && e.element === "Aqua")).toBe(true);
 		expect(got.some(e => e.type === "reaction" && e.rule.name === "Steamburst")).toBe(true);
 		expect(w.player.flow).toBeGreaterThanOrEqual(10);
+		expect(w.motes).toBe(1);
+		expect(w.reactions).toBe(1);
+		expect(w.currentSpeed).toBeGreaterThan(0);
+		expect(w.maxSpeed).toBeGreaterThan(w.baseSpeed);
 		// Seals and realmhearts are inert in arcade: touching a node never activates it.
 		const node = rd.nodes[0];
 		w.player.aura = node.def.req as AuraId;

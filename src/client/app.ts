@@ -284,6 +284,7 @@ export class App implements UiBridge{
 		window.addEventListener("pointerdown", unlock, {capture: true, passive: true});
 		window.addEventListener("keydown", unlock, {capture: true});
 		window.addEventListener("touchend", unlock, {capture: true, passive: true});
+		window.addEventListener("click", unlock, {capture: true, passive: true});
 
 		this.input.onKonami = () => {
 			if (this.mode === "title" && !this.ui.hasModal) this.triggerOldWays();
@@ -603,16 +604,21 @@ export class App implements UiBridge{
 	}
 
 	private arcadeHud(s: ArcadeSession): {
-		realmId: string; nameOverride: string; lineOverride: string; flow: number; aura: AuraId | null;
-		seals: {active: boolean}[];
+		realmId: string; nameOverride: string; lineOverride: string; flow: number;
+		speed: number; maxSpeed: number; motes: number; reactions: number; elapsed: string;
+		aura: AuraId | null; seals: {active: boolean}[];
 	}{
 		const world = s.world;
 		const realmId = world.realms[world.currentRealm]?.def.id ?? "hub";
 		const flow = world.player.flow;
+		const meters = {
+			speed: Math.round(world.currentSpeed), maxSpeed: Math.round(world.maxSpeed),
+			motes: world.motes, reactions: world.reactions, elapsed: formatDuration(world.time)
+		};
 		if (s.kind === "classic"){
 			const target = CLASSIC_TARGETS[Math.max(0, Math.min(CLASSIC_TARGETS.length - 1, s.level - 1))];
 			return {
-				realmId, flow, aura: world.player.aura, seals: [],
+				realmId, flow, ...meters, aura: world.player.aura, seals: [],
 				nameOverride: t("arcade.classic.name", {level: s.level, total: CLASSIC_TARGETS.length}),
 				lineOverride: t("arcade.classic.line", {target, score: flow})
 			};
@@ -621,13 +627,13 @@ export class App implements UiBridge{
 			const def = RUSH_LEVELS[Math.max(0, Math.min(RUSH_LEVELS.length - 1, s.level - 1))];
 			const seals = def.anyBloom ? [{active: s.bloomReached}] : def.required.map(r => ({active: s.achieved.has(r)}));
 			return {
-				realmId, flow, aura: world.player.aura, seals,
+				realmId, flow, ...meters, aura: world.player.aura, seals,
 				nameOverride: t("arcade.rush.name", {level: s.level, total: RUSH_LEVELS.length}),
 				lineOverride: t("arcade.rush.line", {goals: this.rushGoalsText(s)})
 			};
 		}
 		return {
-			realmId, flow, aura: world.player.aura, seals: [],
+			realmId, flow, ...meters, aura: world.player.aura, seals: [],
 			nameOverride: t("arcade.endless.name"),
 			lineOverride: t("arcade.endless.line", {score: flow, best: this.save.arcade.bestEndless})
 		};
@@ -1334,12 +1340,16 @@ export class App implements UiBridge{
 				const ready = rt.nodes.every(n => n.active) && !rt.restored && world.realmUnlocked(rt);
 				seals.push({active: rt.restored, isHeart: true, ready, restored: rt.restored, locked: !world.realmUnlocked(rt)});
 			}
+			const meters = {
+				speed: Math.round(world.currentSpeed), maxSpeed: Math.round(world.maxSpeed),
+				motes: world.motes, reactions: world.reactions, elapsed: formatDuration(world.time)
+			};
 			this.ui.setHud(world.showcase
 				? {
 					realmId: def.id, nameOverride: `${realmName(def.id)} · ${t("showcase.badge")}`,
-					lineOverride: t("showcase.hudLine"), flow: world.player.flow, aura: world.player.aura, seals
+					lineOverride: t("showcase.hudLine"), flow: world.player.flow, ...meters, aura: world.player.aura, seals
 				}
-				: {realmId: def.id, flow: world.player.flow, aura: world.player.aura, seals});
+				: {realmId: def.id, flow: world.player.flow, ...meters, aura: world.player.aura, seals});
 		} else {
 			this.ui.setHud(null);
 		}

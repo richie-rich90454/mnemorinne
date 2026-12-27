@@ -18,6 +18,11 @@ export interface RealmHudInfo{
 	nameOverride?: string;
 	lineOverride?: string;
 	flow: number;
+	speed: number;
+	maxSpeed: number;
+	motes: number;
+	reactions: number;
+	elapsed: string;
 	aura: AuraId | null;
 	seals: {active: boolean; isHeart?: boolean; ready?: boolean; restored?: boolean; locked?: boolean}[];
 }
@@ -209,15 +214,21 @@ export class GameUI{
 
 	private wireHudToggle(): void{
 		const toggle = $("hud-toggle");
-		// On touch screens the journey panel starts as a compact chip so it never crowds the flight.
-		const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-		if (coarse){
+		// On touch screens and compact windows the journey panel starts as a compact Flow/Speed
+		// strip so it never crowds the flight; tapping expands the full controls and stat meters.
+		const compact = (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 1024;
+		const sync = (): void => {
+			document.body.classList.toggle("hud-expanded", compact && !this.hudEl.classList.contains("is-collapsed"));
+		};
+		if (compact){
 			this.hudEl.classList.add("is-collapsed");
 			toggle.setAttribute("aria-expanded", "false");
 		}
+		sync();
 		toggle.addEventListener("click", () => {
 			const collapsed = this.hudEl.classList.toggle("is-collapsed");
 			toggle.setAttribute("aria-expanded", String(!collapsed));
+			sync();
 			this.host?.audio.sfx("ui");
 		});
 	}
@@ -383,9 +394,25 @@ export class GameUI{
 			const def = REALMS.find(r => r.id === info.realmId);
 			$("hud-objective").textContent = info.lineOverride ?? (def ? t(`realm.${def.id}.line`) : "");
 		}
+		const setText = (id: string, text: string): void => {
+			const el = $(id);
+			if (el.textContent !== text) el.textContent = text;
+		};
 		const flowStr = String(info.flow);
-		const flowEl = $("hud-flow-value");
-		if (flowEl.textContent !== flowStr) flowEl.textContent = flowStr;
+		setText("hud-flow-value", flowStr);
+		setText("hud-mini-flow", flowStr);
+		setText("hud-speed-value", String(info.speed));
+		setText("hud-mini-speed", String(info.speed));
+		setText("hud-max-speed", String(info.maxSpeed));
+		setText("hud-motes-value", String(info.motes));
+		setText("hud-reactions-value", String(info.reactions));
+		setText("hud-time-value", info.elapsed);
+		const speedPct = info.maxSpeed > 0 ? Math.max(0, Math.min(100, Math.round((info.speed / info.maxSpeed) * 100))) : 0;
+		const speedFill = $("hud-speed-fill");
+		speedFill.style.width = `${speedPct}%`;
+		$("hud-speed-meter").setAttribute("aria-valuenow", String(speedPct));
+		const miniFill = $("hud-mini-speed-fill");
+		miniFill.style.width = `${speedPct}%`;
 
 		const auraKey = info.aura ?? "none";
 		if (auraKey !== this.lastAuraKey){

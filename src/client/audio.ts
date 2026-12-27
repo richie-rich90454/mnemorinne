@@ -383,38 +383,46 @@ export class AudioEngine{
 		document.addEventListener("visibilitychange", () => {
 			this.setHidden(document.hidden);
 		});
+		// Load Tone.js and parse the embedded MIDI while the page boots so the first gesture can
+		// resume audio synchronously, which mobile browsers require.
+		void this.bgm.prepare().catch(() => undefined);
 	}
 
 	get isUnlocked(): boolean{
 		return this.unlocked;
 	}
 
-	/** Must be called from a user gesture at least once. Safe to call repeatedly. */
+	/** Call from every user gesture: sets up audio once and keeps retrying the MIDI score until it runs. */
 	unlock(): void{
-		if (this.unlocked) return;
-		try{
-			const Ctor = window.AudioContext ?? (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
-			if (!Ctor) return;
-			this.ctx = new Ctor();
-			this.master = this.ctx.createGain();
-			this.musicGain = this.ctx.createGain();
-			this.sfxGain = this.ctx.createGain();
-			this.musicGain.connect(this.master);
-			this.sfxGain.connect(this.master);
-			this.master.connect(this.ctx.destination);
-			this.unlocked = true;
-			this.applyVolumes(true);
-			void this.ctx.resume().catch(() => undefined);
-			void this.bgm.start();
-			void this.loadManifest();
-			if (this.desiredTrack) {
-				const t = this.desiredTrack;
-				this.desiredTrack = null;
-				this.setTrack(t);
+		if (!this.unlocked){
+			try{
+				const Ctor = window.AudioContext ?? (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+				if (!Ctor) return;
+				this.ctx = new Ctor();
+				this.master = this.ctx.createGain();
+				this.musicGain = this.ctx.createGain();
+				this.sfxGain = this.ctx.createGain();
+				this.musicGain.connect(this.master);
+				this.sfxGain.connect(this.master);
+				this.master.connect(this.ctx.destination);
+				this.unlocked = true;
+				this.applyVolumes(true);
+				void this.ctx.resume().catch(() => undefined);
+				void this.loadManifest();
+				if (this.desiredTrack) {
+					const t = this.desiredTrack;
+					this.desiredTrack = null;
+					this.setTrack(t);
+				}
+			} catch {
+				this.unlocked = false;
+				return;
 			}
-		} catch {
-			this.unlocked = false;
+		} else if (this.ctx && this.ctx.state === "suspended"){
+			void this.ctx.resume().catch(() => undefined);
 		}
+		if (this.bgm.isStarted) void this.bgm.resume();
+		else void this.bgm.start();
 	}
 
 	setVolumes(s: Pick<Settings, "master" | "music" | "sfx">): void{
@@ -447,6 +455,7 @@ export class AudioEngine{
 			if (hidden) void this.ctx.suspend().catch(() => undefined);
 			else void this.ctx.resume().catch(() => undefined);
 		} catch { /* ignore */ }
+		if (!hidden && this.unlocked) void this.bgm.resume();
 		this.applyVolumes(false);
 	}
 

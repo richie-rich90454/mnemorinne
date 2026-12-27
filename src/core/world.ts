@@ -152,6 +152,9 @@ export class World{
 	projectiles: Projectile[] = [];
 	events: WorldEvent[] = [];
 	time = 0;
+	/** Motes and reactions collected during this world instance, for the HUD stat meters. */
+	motes = 0;
+	reactions = 0;
 	currentRealm = 0;
 	restoring: Restoring | null = null;
 	gateX: number | null = null;
@@ -248,6 +251,15 @@ export class World{
 
 	private emit(ev: WorldEvent): void{
 		this.events.push(ev);
+	}
+
+	get currentSpeed(): number{
+		const p = this.player;
+		return Math.abs(p.vx + p.boostVx);
+	}
+
+	get maxSpeed(): number{
+		return this.baseSpeed * 1.38;
 	}
 
 	private hint(key: string, x: number, y: number, cooldown = 2.5, params?: Record<string, string | number>): void{
@@ -483,6 +495,7 @@ export class World{
 	private onCollect(el: ElementId, x: number, y: number): void{
 		const p = this.player;
 		const before = p.aura;
+		this.motes++;
 		p.flow += 10;
 		p.chord = [p.chord[1], el];
 		const rule = before !== null ? reactionRule(before, el) : undefined;
@@ -494,6 +507,7 @@ export class World{
 	private applyReaction(rule: ReactionRule, x: number, y: number): void{
 		const p = this.player;
 		const info = reactionInfo(rule.name);
+		this.reactions++;
 		p.flow += info.flow;
 		// World verbs for each reaction: boosts, shields, magnet songs.
 		switch (rule.name){

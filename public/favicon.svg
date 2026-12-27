@@ -14,11 +14,6 @@
       <stop offset=".55" stop-color="#ffe9a8"/>
       <stop offset="1" stop-color="#ffc05a"/>
     </radialGradient>
-    <linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#75e6d2"/>
-      <stop offset=".55" stop-color="#ffe08a"/>
-      <stop offset="1" stop-color="#ffcf6e"/>
-    </linearGradient>
   </defs>
   <circle cx="512" cy="512" r="496" fill="url(#bg)" stroke="#ffe0a0" stroke-opacity=".65" stroke-width="18"/>
   <g fill="none" stroke="#ffe0a0" stroke-opacity=".2" stroke-width="5">
@@ -36,7 +31,7 @@
     <path d="M262 402 A295 295 0 0 1 345 292" stroke="#75c2aa"/>
   </g>
   <path d="M80 690 C300 760 360 470 512 512 C680 560 700 300 940 250" fill="none" stroke="#ffde8c" stroke-opacity=".2" stroke-width="70" stroke-linecap="round"/>
-  <path d="M80 690 C300 760 360 470 512 512 C680 560 700 300 940 250" fill="none" stroke="url(#ribbon)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M80 690 C300 760 360 470 512 512 C680 560 700 300 940 250" fill="none" stroke="#ffe08a" stroke-width="14" stroke-linecap="round"/>
   <circle cx="512" cy="512" r="190" fill="url(#halo)"/>
   <circle cx="512" cy="512" r="68" fill="url(#orb)"/>
   <circle cx="494" cy="490" r="22" fill="#fff" fill-opacity=".85"/>

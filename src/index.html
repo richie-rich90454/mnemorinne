@@ -38,7 +38,7 @@
 				<span data-i18n="brand.title"></span>
 			</h1>
 			<p class="notice notice-play"><span data-i18n="title.noticePlay"></span> <a href="rules.html" data-i18n="title.rules"></a></p>
-			<p class="notice" data-i18n="title.credit"></p>
+			<p class="notice notice-credit" data-i18n="title.credit"></p>
 			<p class="notice notice-links">
 				<span data-i18n="title.mainSite"></span>
 				<a href="https://www.richardsblogs.com" target="_blank" rel="noopener noreferrer">www.richardsblogs.com</a>
@@ -52,37 +52,41 @@
 		<!-- ================= START MODAL ================= -->
 		<section id="title-screen" class="title-screen" aria-label="Title screen">
 			<div class="modal-content title-panel">
-				<h2 class="title-heading"><span data-i18n="title.welcome"></span> <span class="title-name" data-i18n="title.name"></span></h2>
-				<p class="title-sub" data-i18n="title.sub"></p>
-				<p class="title-tagline" data-i18n="title.tagline"></p>
-				<p class="title-rules-line"><span data-i18n="title.rulesLead"></span> <a href="rules.html" data-i18n="title.rules"></a></p>
-				<ul class="title-rules">
-					<li data-i18n="title.rule1"></li>
-					<li data-i18n="title.rule2"></li>
-					<li data-i18n="title.rule3"></li>
-					<li data-i18n="title.rule4"></li>
-				</ul>
-				<button id="btn-continue" class="btn btn-primary btn-begin" type="button">
-					<span class="btn-label" data-i18n="title.continue"></span>
-					<span class="btn-arrow" aria-hidden="true">→</span>
-				</button>
-				<nav class="title-menu" aria-label="Main menu">
-					<div class="menu-grid">
-						<button id="btn-new" class="btn btn-menu is-hidden" type="button"><span data-i18n="title.new"></span></button>
-						<button id="btn-classic" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.classic"></span></button>
-						<button id="btn-rush" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.rush"></span></button>
-						<button id="btn-endless" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.endless"></span></button>
-						<button id="btn-trials" class="btn btn-menu" type="button"><span data-i18n="title.trials"></span></button>
-						<button id="btn-showcase" class="btn btn-menu" type="button"><span data-i18n="title.showcase"></span></button>
-						<button id="btn-atlas" class="btn btn-menu" type="button"><span data-i18n="title.atlas"></span></button>
-						<button id="btn-settings" class="btn btn-menu" type="button"><span data-i18n="title.settings"></span></button>
-						<button id="btn-photo" class="btn btn-menu" type="button"><span data-i18n="title.photo"></span></button>
+				<div class="title-intro">
+					<h2 class="title-heading"><span data-i18n="title.welcome"></span> <span class="title-name" data-i18n="title.name"></span></h2>
+					<p class="title-sub" data-i18n="title.sub"></p>
+					<p class="title-tagline" data-i18n="title.tagline"></p>
+					<ul class="title-rules">
+						<li data-i18n="title.rule1"></li>
+						<li data-i18n="title.rule2"></li>
+						<li data-i18n="title.rule3"></li>
+						<li data-i18n="title.rule4"></li>
+					</ul>
+					<p class="title-rules-line"><span data-i18n="title.rulesLead"></span> <a href="rules.html" data-i18n="title.rules"></a></p>
+				</div>
+				<div class="title-actions">
+					<button id="btn-continue" class="btn btn-primary btn-begin" type="button">
+						<span class="btn-label" data-i18n="title.continue"></span>
+						<span class="btn-arrow" aria-hidden="true">→</span>
+					</button>
+					<nav class="title-menu" aria-label="Main menu">
+						<div class="menu-grid">
+							<button id="btn-new" class="btn btn-menu is-hidden" type="button"><span data-i18n="title.new"></span></button>
+							<button id="btn-classic" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.classic"></span></button>
+							<button id="btn-rush" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.rush"></span></button>
+							<button id="btn-endless" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.endless"></span></button>
+							<button id="btn-trials" class="btn btn-menu" type="button"><span data-i18n="title.trials"></span></button>
+							<button id="btn-showcase" class="btn btn-menu" type="button"><span data-i18n="title.showcase"></span></button>
+							<button id="btn-atlas" class="btn btn-menu" type="button"><span data-i18n="title.atlas"></span></button>
+							<button id="btn-settings" class="btn btn-menu" type="button"><span data-i18n="title.settings"></span></button>
+							<button id="btn-photo" class="btn btn-menu" type="button"><span data-i18n="title.photo"></span></button>
+						</div>
+					</nav>
+					<p class="title-hint" data-i18n="title.controls"></p>
+					<div class="constellation-wrap">
+						<span class="constellation-caption" data-i18n="title.constellation"></span>
+						<div id="constellation" class="constellation" role="group" aria-label="Seven sigils"></div>
 					</div>
-				</nav>
-				<p class="title-hint" data-i18n="title.controls"></p>
-				<div class="constellation-wrap">
-					<span class="constellation-caption" data-i18n="title.constellation"></span>
-					<div id="constellation" class="constellation" role="group" aria-label="Seven sigils"></div>
 				</div>
 			</div>
 		</section>
@@ -91,6 +95,10 @@
 		<aside id="hud" class="hud is-hidden" aria-label="Controls and statistics">
 			<div class="hud-head">
 				<h3 data-i18n="hud.controls"></h3>
+				<span class="hud-mini" id="hud-mini" aria-hidden="true">
+					<span class="hud-mini-stat"><span class="hud-k" data-i18n="hud.flow"></span><strong id="hud-mini-flow">0</strong></span>
+					<span class="hud-mini-stat hud-mini-speed"><span class="hud-k" data-i18n="hud.speed"></span><strong id="hud-mini-speed">0</strong><span class="hud-mini-track"><i id="hud-mini-speed-fill"></i></span></span>
+				</span>
 				<button id="hud-toggle" class="hud-toggle" type="button" aria-expanded="true" aria-controls="hud-body" aria-label="Toggle controls and statistics">
 					<span class="hud-toggle-glyph" aria-hidden="true">▾</span>
 				</button>
@@ -109,6 +117,19 @@
 					<div class="hud-seals" id="hud-seals" aria-hidden="true"></div>
 				</div>
 				<p class="hud-line"><span class="hud-k" data-i18n="hud.flow"></span> <strong id="hud-flow-value">0</strong></p>
+				<div class="hud-meter" id="hud-speed-meter" role="progressbar" data-i18n-aria="hud.speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="hud-meter-head">
+						<span class="hud-k" data-i18n="hud.speed"></span>
+						<strong id="hud-speed-value">0</strong>
+						<span class="hud-meter-max"><span data-i18n="hud.max"></span> <b id="hud-max-speed">0</b></span>
+					</div>
+					<div class="hud-meter-track"><span class="hud-meter-fill" id="hud-speed-fill"></span></div>
+				</div>
+				<div class="hud-stats-grid">
+					<div class="hud-stat"><span class="hud-k" data-i18n="hud.motes"></span><strong id="hud-motes-value">0</strong></div>
+					<div class="hud-stat"><span class="hud-k" data-i18n="hud.reactions"></span><strong id="hud-reactions-value">0</strong></div>
+					<div class="hud-stat"><span class="hud-k" data-i18n="hud.time"></span><strong id="hud-time-value">0:00</strong></div>
+				</div>
 				<div class="hud-line hud-aura">
 					<div class="aura-chip" id="aura-chip">
 						<span class="aura-orb" id="aura-orb" aria-hidden="true"></span>

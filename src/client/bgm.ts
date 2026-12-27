@@ -1,10 +1,10 @@
-import type {PolySynth as PolySynthType, FMSynth as FMSynthType, Loop as LoopType} from "tone";
+import type {PolySynth as PolySynthType, FMSynth as FMSynthType} from "tone";
 import type {Midi as MidiType} from "@tonejs/midi";
 
-// The original Hackathon Game soundtrack returns: public/hackathon_game.mid is embedded as a
-// data URI in ./midi.ts and played with the same Tone.js FMSynth arrangement as the first game.
-// Tone and the MIDI parser are only loaded on the first user gesture so autoplay policies allow
-// audio to start and the initial page load stays light.
+// The original Hackathon Game soundtrack: public/hackathon_game.mid, embedded as a data URI in
+// ./midi.ts and played with the original Tone.js FMSynth arrangement and 3/4 transport.
+// Modules are prepared on page load; start() calls Tone.start() synchronously from the user
+// gesture whenever preparation has finished so mobile browsers unlock audio reliably.
 function decodeMidi(dataUri: string, MidiParser: typeof import("@tonejs/midi").Midi): MidiType{
 	const base64 = dataUri.slice(dataUri.indexOf(",") + 1);
 	const binary = atob(base64);
@@ -17,7 +17,8 @@ export class MidiBgm{
 	private tone: typeof import("tone") | null = null;
 	private synth: PolySynthType<FMSynthType> | null = null;
 	private midiData: MidiType | null = null;
-	private loop: LoopType | null = null;
+	private prepared = false;
+	private preparing: Promise<void> | null = null;
 	private started = false;
 	private starting = false;
 	private gain = 1;
@@ -30,6 +31,32 @@ export class MidiBgm{
 
 	get isStarted(): boolean{
 		return this.started;
+	}
+
+	get isPrepared(): boolean{
+		return this.prepared;
+	}
+
+	/** Loads Tone.js, the MIDI parser and the embedded tune before any user gesture is needed. */
+	prepare(): Promise<void>{
+		if (this.prepared) return Promise.resolve();
+		if (this.preparing) return this.preparing;
+		this.preparing = (async () => {
+			try{
+				const [{MIDI_DATA_URI}, {Midi}, tone] = await Promise.all([
+					import("./midi"), import("@tonejs/midi"), import("tone")
+				]);
+				this.midiData = decodeMidi(MIDI_DATA_URI, Midi);
+				this.tone = tone;
+				if (!this.synth) this.initSynth(tone);
+				this.prepared = true;
+			} catch (err){
+				console.error("Music failed to prepare:", err);
+				this.preparing = null;
+				throw err;
+			}
+		})();
+		return this.preparing;
 	}
 
 	private applyGain(): void{
@@ -55,35 +82,42 @@ export class MidiBgm{
 		}).toDestination();
 	}
 
+	private play(time: number): void{
+		const midi = this.midiData;
+		const synth = this.synth;
+		if (!midi || !synth) return;
+		midi.tracks.forEach(track => {
+			track.notes.forEach(n => {
+				synth.triggerAttackRelease(n.name, n.duration, time + n.time, n.velocity * 0.75);
+			});
+		});
+	}
+
 	async start(): Promise<void>{
 		if (this.started || this.starting) return;
 		this.starting = true;
 		try{
-			if (!this.midiData){
-				const [{MIDI_DATA_URI}, {Midi}] = await Promise.all([import("./midi"), import("@tonejs/midi")]);
-				this.midiData = decodeMidi(MIDI_DATA_URI, Midi);
-			}
-			const tone = await import("tone");
-			this.tone = tone;
-			if (!this.synth) this.initSynth(tone);
-			await tone.start();
+			if (!this.prepared) await this.prepare();
+			const tone = this.tone;
+			const midi = this.midiData;
+			if (!tone || !midi || !this.synth) return;
+			// Tone.start() is called before any await once prepared, preserving the gesture.
+			const resumed = tone.start();
+			await resumed;
+			if (tone.getContext().state !== "running" || this.started) return;
 			const transport = tone.getTransport();
-			if (transport.state !== "started") transport.start();
-			if (this.midiData.header.tempos.length){
-				const bpm = this.midiData.header.tempos[0].bpm;
-				this.synth!.context.transport.bpm.value = bpm;
-			}
-			this.loop?.stop();
-			this.loop?.dispose();
+			transport.stop();
+			transport.cancel(0);
+			if (midi.header.tempos.length) transport.bpm.value = midi.header.tempos[0].bpm;
+			// The original bgm.min.js pinned the transport to 3/4 and started the first pass
+			// immediately, repeating once per MIDI duration.
+			transport.timeSignature = [3, 4];
+			const duration = midi.duration;
+			if (!(duration > 0)) return;
 			const startTime = tone.now() + 0.1;
-			this.loop = new tone.Loop((time) => {
-				this.midiData!.tracks.forEach(track => {
-					track.notes.forEach(n => {
-						this.synth!.triggerAttackRelease(n.name, n.duration, time + n.time, n.velocity * 0.75);
-					});
-				});
-			}, this.midiData.duration);
-			this.loop.start(startTime);
+			this.play(startTime);
+			transport.scheduleRepeat(time => this.play(time), duration, duration);
+			transport.start(startTime);
 			this.started = true;
 			this.applyGain();
 		} catch (err){
@@ -91,5 +125,20 @@ export class MidiBgm{
 		} finally{
 			this.starting = false;
 		}
+	}
+
+	/** Retries resuming the Tone context on later gestures or visibility changes. */
+	async resume(): Promise<void>{
+		if (!this.prepared || !this.tone){
+			await this.start();
+			return;
+		}
+		if (!this.started){
+			await this.start();
+			return;
+		}
+		try{
+			await this.tone.start();
+		} catch{ /* next gesture retries */ }
 	}
 }

@@ -47,13 +47,14 @@ Avoid: calling the game "Lost Realms" in new copy, using "Wildsong" as a current
 
 The UI returns to the user's original Hackathon Game interface rather than the editorial overlay the rebuild had adopted:
 
-- A solid `#28465C` header and title bar with the title centered, followed by notice strips.
-- A full-bleed black game canvas (`#000`) under the header.
-- A dark translucent left controls and statistics panel with a 1px `#1C94E9` border.
-- Solid `#1C94E9` buttons.
+- A solid `#28465C` header and title bar with the title centered, followed by notice strips (on phones only the title and links row remain, keeping the game above the fold).
+- The colorful live world canvas under the header; the title modal uses a tinted translucent scrim, not a black or monochrome backdrop.
+- A dark translucent left controls and statistics panel with a 1px `#1C94E9` border, now including Flow, **Speed** + fill meter, **Max**, Motes, Reactions, and Time alongside Seals and Aura. On touch screens and compact windows it collapses to a Flow/Speed strip that expands on tap.
+- Solid `#1C94E9` buttons and round blue touch buttons.
 - Blue-bordered `#28465C` panels for the start, pause, settings, Atlas, Trials, and result screens.
-- Round blue touch buttons.
+- **No CSS gradients or gradient-filled UI art.** Surfaces use flat old-Hackathon colors and translucent tints; only the procedural canvas world (and the allowed app icon) paints richer art.
 - **Pure Noto Sans on every screen.** The self-hosted variable Noto Sans is the only UI typeface; EB Garamond and every serif display face are removed from the UI.
+- **Mobile fit:** title panel fits 360×640 and 390×844 without scrolling, 44 px+ tap targets, compact header, banner positioned below the HUD strip and hidden while the stats panel is expanded.
 
 The title screen and menus show **Mnemorinne: The World We Left Behind** (Chinese subtitle `我们遗落的世界`). This is a 1:1 return to the classic Hackathon Game look, made responsive and accessible, not a new editorial style.
 
@@ -61,7 +62,7 @@ Screenshots are kept at `docs/media/hero.png` and `docs/media/gameplay.png` and 
 
 ### Music
 
-- **In-game background music is the original Hackathon Game MIDI theme.** `public/hackathon_game.mid` is embedded as a data URI in `src/client/midi.ts` and played by `src/client/bgm.ts` with the original Tone.js `FMSynth` arrangement (`tone` 15.1.22, `@tonejs/midi` 2.0.28). The libraries load on the first user gesture so autoplay policies are respected and initial load stays light.
+- **In-game background music is the original Hackathon Game MIDI theme.** `public/hackathon_game.mid` is embedded as a data URI in `src/client/midi.ts` and played by `src/client/bgm.ts` with the original Tone.js `FMSynth` arrangement, 3/4 transport, and first-pass scheduling (`tone` 15.1.22, `@tonejs/midi` 2.0.28). Tone and the MIDI parse during boot; the first tap/click/key calls `Tone.start()` synchronously and schedules all notes immediately, and every later gesture retries resume until the context is running (mobile-safe).
 - **Sound effects remain procedural Web Audio** (`src/client/audio.ts`).
 - **`internal/audioforge` and its 44 committed OGG files remain in the repository** for cues and offline/experimental tooling (`cmd/audioforge` regenerates them with ffmpeg). The runtime score is no longer an adaptive stem-mixed OGG soundtrack, and documentation must not describe it as one.
 
