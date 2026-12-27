@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Lost Realms
+Comment=Lost Realms: Wildsong - a living-world elemental flight adventure.
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/lost-realms %u
+Terminal=false
+Type=Application
+Icon=lost-realms
+Categories=Utility;
+StartupWMClass=lost-realms
+
+ 

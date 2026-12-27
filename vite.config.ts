@@ -27,22 +27,22 @@ export default defineConfig({
 			output: {
 				codeSplitting: true,
 				manualChunks(id){
-					if (id.includes("node_modules")){
-						if (id.includes("node_modules/mathjs/")){
-							let parts=id.split("node_modules/mathjs/")[1].split("/");
-							return `vendor-mathjs-${parts[0]}`;
-						}
-						let parts=id.split("node_modules/")[1].split("/");
-						let topLevel=parts[0];
-						if (topLevel.startsWith("@")){
-							let scoped=`${topLevel}/${parts[1]}`;
-							return `vendor-${scoped.replace("@","")}`;
-						}
-						if (["tone"].includes(topLevel)){
-							return `vendor-${topLevel}`;
-						}
-						return "vendor-other";
+					let normalized=id.replace(/\\/g, "/");
+					// pnpm puts packages behind .pnpm/<name>@<version>/node_modules/<name>, so the
+					// real package name follows the last node_modules segment.
+					let marker=normalized.lastIndexOf("/node_modules/");
+					if (marker===-1){
+						return;
 					}
+					let parts=normalized.slice(marker+"/node_modules/".length).split("/");
+					if (parts[0].startsWith("@")){
+						let scoped=`${parts[0]}/${parts[1]}`;
+						return `vendor-${scoped.replace("@","").replace("/","-")}`;
+					}
+					if (parts[0]==="tone"){
+						return "vendor-tone";
+					}
+					return "vendor-other";
 				}
 			}
 		}

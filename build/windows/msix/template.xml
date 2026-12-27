@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="wailsdemo.exe"
+        Arguments=""
+        InstallLocation="C:\Program Files\Richards Blogs\Lost Realms">
+    </Installer>
+    <PackageInformation
+        PackageName="Lost Realms"
+        PackageDisplayName="Lost Realms"
+        PublisherName="CN=Richards Blogs"
+        PublisherDisplayName="Richards Blogs"
+        Version="2.0.0.0"
+        PackageDescription="Lost Realms Wildsong">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="com.richardsblogs.lostrealms"
+                Description="Lost Realms Wildsong"
+                DisplayName="Lost Realms"
+                ExecutableName="wailsdemo.exe"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>Lost Realms</DisplayName>
+            <PublisherDisplayName>Richards Blogs</PublisherDisplayName>
+            <Description>Lost Realms Wildsong</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="wailsdemo.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

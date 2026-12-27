@@ -1,0 +1,85 @@
+version: '3'
+
+vars:
+  APP_NAME: "lost-realms"
+  BIN_DIR: "bin"
+  PACKAGE_MANAGER: 'pnpm'
+  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
+  GOOS: '{{.GOOS | default OS}}'
+
+includes:
+  common: ./build/Taskfile.yml
+  windows: ./build/windows/Taskfile.yml
+  darwin: ./build/darwin/Taskfile.yml
+  linux: ./build/linux/Taskfile.yml
+  ios: ./build/ios/Taskfile.yml
+  android: ./build/android/Taskfile.yml
+
+tasks:
+  build:
+    summary: Builds the Wails desktop application
+    cmds:
+      - task: "{{.GOOS}}:build"
+
+  package:
+    summary: Packages the desktop application
+    cmds:
+      - task: "{{.GOOS}}:package"
+
+  run:
+    summary: Runs the desktop application
+    cmds:
+      - task: "{{.GOOS}}:run"
+
+  dev:
+    summary: Runs the Wails desktop app in development mode against the root Vite server
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+
+  build:web:
+    summary: Builds the standard static dist (works on Pages, any static host, or pnpm start)
+    cmds:
+      - pnpm build
+
+  build:server:
+    summary: Builds the Wails server-mode binary with embedded dist and API
+    cmds:
+      - task: common:build:server
+
+  run:server:
+    summary: Builds and runs the Wails server-mode binary
+    cmds:
+      - task: common:run:server
+
+  build:std-server:
+    summary: Builds the standard pure-Go dist server binary (go build .)
+    cmds:
+      - task: common:build:std-server
+
+  build:docker:
+    summary: Builds the Wails server-mode Docker image
+    cmds:
+      - task: common:build:docker
+
+  run:docker:
+    summary: Runs the Wails server-mode Docker image on port 6008
+    cmds:
+      - task: common:run:docker
+
+  generate:icons:
+    summary: Regenerates platform icons from build/appicon.png
+    cmds:
+      - task: common:generate:icons
+
+  test:
+    summary: Runs frontend unit tests and all Go tests
+    cmds:
+      - pnpm test
+      - go test ./...
+
+  vet:
+    summary: Runs TypeScript typecheck/format-independent checks and Go vet
+    cmds:
+      - pnpm exec tsc --noEmit
+      - go vet ./...
+

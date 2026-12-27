@@ -1,67 +1,87 @@
+//go:build !wails
+
+// Command lost-realms is the standard pure-Go server for Lost Realms: Wildsong.
+// It serves the existing static dist/ directory plus the optional /api/v1
+// endpoints, needs no GUI or CGO dependencies, and preserves the original
+// deployment contract (PORT, cache headers, unknown-path redirect to /).
 package main
 
-import(
+import (
+	"context"
+	"errors"
 	"log"
+	"net/http"
 	"os"
-	"path/filepath"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/logger"
-	"github.com/gofiber/fiber/v2/middleware/recover"
+	"github.com/richie-rich90454/lost-realms/internal/server"
 )
 
-// Fingerprinted build output under /assets/ can be cached forever, everything else has to revalidate.
-func cacheControl(requestPath string) string{
-	if strings.HasPrefix(requestPath, "/assets/"){
-		return "public, max-age=31536000, immutable"
+// version is overridden at release time with -ldflags "-X main.version=...".
+var version = "2.0.0-dev"
+
+func envOr(key, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+		return value
 	}
-	switch strings.ToLower(filepath.Ext(requestPath)){
-	case ".html", ".css", ".js", ".ts", ".map":
-		return "no-cache, no-store, must-revalidate"
-	default:
-		return "no-cache"
-	}
+	return fallback
 }
 
-func main(){
-	app:=fiber.New(fiber.Config{
-		AppName: "HackathonGame",
-	})
-	app.Use(logger.New())
-	app.Use(recover.New())
-	distPath, err:=filepath.Abs("./dist")
-	if err!=nil{
-		log.Fatalf("Failed to resolve dist path: %v", err)
+func allowedOrigins() []string {
+	raw := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS"))
+	if raw == "" {
+		return nil
 	}
-	if _, err:=os.Stat(distPath); os.IsNotExist(err){
-		log.Fatalf("Dist folder not found at %s. Did you run 'npm run build'?", distPath)
+	parts := strings.Split(raw, ",")
+	origins := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if origin := strings.TrimSpace(part); origin != "" {
+			origins = append(origins, origin)
+		}
 	}
-	app.Use("/", func(c *fiber.Ctx) error{
-		requestPath:=c.Path()
-		fullPath:=filepath.Join(distPath, requestPath)
-		if info, err:=os.Stat(fullPath); err==nil&&!info.IsDir(){
-			c.Set("Cache-Control", cacheControl(requestPath))
-			return c.SendFile(fullPath)
-		}
-		return c.Next()
+	return origins
+}
+
+func main() {
+	api, err := server.New(server.Config{
+		DistDir:            envOr("DIST_DIR", "./dist"),
+		StorePath:          envOr("LEADERBOARD_PATH", "./data/leaderboard.json"),
+		RepoURL:            envOr("REPO_URL", "https://github.com/richie-rich90454/lost-realms"),
+		AllowedOrigins:     allowedOrigins(),
+		RateLimitPerMinute: 120,
 	})
-	app.Use("*", func(c *fiber.Ctx) error{
-		if strings.HasPrefix(c.Path(), "/api"){
-			return c.Next()
-		}
-		if c.Path()=="/"||c.Path()=="/index.html"{
-			c.Set("Cache-Control", "no-cache, no-store, must-revalidate")
-			return c.SendFile(filepath.Join(distPath, "index.html"))
-		}
-		// Assets are referenced relatively, so unknown paths redirect instead of serving a copy
-		// of the page that would resolve its assets against the wrong folder.
-		return c.Redirect("/", fiber.StatusFound)
-	})
-	port:=os.Getenv("PORT")
-	if port==""{
-		port="6008"
+	if err != nil {
+		log.Fatalf("Failed to start Lost Realms server: %v", err)
 	}
-	log.Printf("Server starting on http://localhost:%s", port)
-	log.Fatal(app.Listen(":"+port))
+	defer api.Close()
+
+	addr := ":" + envOr("PORT", "6008")
+	httpServer := &http.Server{
+		Addr:              addr,
+		Handler:           api.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+
+	go func() {
+		log.Printf("Lost Realms v%s server listening on http://localhost%s", version, addr)
+		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("Server error: %v", err)
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	<-stop
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := httpServer.Shutdown(ctx); err != nil {
+		log.Printf("Graceful shutdown failed: %v", err)
+	}
 }

@@ -1,0 +1,102 @@
+name: Bug report
+description: Something is broken, crashes, or feels wrong.
+title: "[Bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Lost Realms: Wildsong better. Please fill in as much as you can; clips and exact steps help the most.
+
+        Do not use this form for security vulnerabilities. Report those privately through [GitHub Security Advisories](https://github.com/richie-rich90454/lost-realms/security/advisories/new) as described in [SECURITY.md](https://github.com/richie-rich90454/lost-realms/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, including any error messages or console output you saw.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do right before it went wrong? Include the realm, mode, and inputs if relevant.
+      placeholder: |
+        1. Open ...
+        2. Hold Space to soar ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: Where did it happen?
+      options:
+        - Browser (hg.richardsblogs.com)
+        - Static build (dist/)
+        - Standard Go server (go build .)
+        - Wails server mode
+        - Wails desktop (Windows / macOS / Linux)
+        - Wails mobile (Android / iOS)
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and device
+      placeholder: e.g. Chrome 142 on Windows 11, Safari on iPhone 16, or Wails desktop on Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: refresh-rate
+    attributes:
+      label: Display refresh rate
+      description: Useful because the game renders without an FPS cap at your display's refresh rate.
+      placeholder: e.g. 60 Hz, 144 Hz, 360 Hz
+
+  - type: input
+    id: quality-fps
+    attributes:
+      label: Quality mode and FPS overlay
+      description: The quality setting you were using and the FPS shown by the FPS overlay, if available.
+      placeholder: e.g. Auto quality, 118 FPS
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Often
+        - Sometimes
+        - Once
+        - Not sure
+
+  - type: textarea
+    id: extras
+    attributes:
+      label: Screenshots, clips, or logs
+      description: Drag images or clips here. Server logs or desktop shell output help a lot for server and shell bugs.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (those go through Security Advisories).
+          required: true

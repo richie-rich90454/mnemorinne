@@ -1,0 +1,49 @@
+version: '3'
+
+info:
+  companyName: "Richard's Blogs"
+  productName: "Lost Realms"
+  productIdentifier: "com.richardsblogs.lostrealms"
+  description: "Lost Realms: Wildsong - a living-world elemental flight adventure."
+  copyright: "(c) 2026, Richard's Blogs"
+  comments: "Built with Go, Wails v3, TypeScript and PixiJS."
+  version: "2.0.0"
+
+ios:
+  bundleID: "com.richardsblogs.lostrealms"
+  displayName: "Lost Realms"
+  version: "2.0.0"
+  company: "Richard's Blogs"
+  comments: "Lost Realms: Wildsong"
+  minIOSVersion: "15.0"
+
+dev_mode:
+  root_path: .
+  log_level: warn
+  debounce: 1000
+  ignore:
+    dir:
+      - .git
+      - node_modules
+      - src
+      - public
+      - dist
+      - bin
+      - .task
+      - .wails
+    file:
+      - .DS_Store
+      - .gitignore
+      - .gitkeep
+      - "*_test.go"
+    watched_extension:
+      - "*.go"
+    git_ignore: true
+  executes:
+    - cmd: wails3 build DEV=true
+      type: blocking
+    - cmd: wails3 task common:dev:frontend
+      type: background
+    - cmd: wails3 task run
+      type: primary
+      exit_policy: shutdown

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "tracks": {
+    "emberfall": {
+      "bpm": 80,
+      "loopSeconds": 24,
+      "key": "C Phrygian",
+      "stems": {
+        "bed": "audio/emberfall-bed.ogg",
+        "pulse": "audio/emberfall-pulse.ogg",
+        "life": "audio/emberfall-life.ogg",
+        "radiance": "audio/emberfall-radiance.ogg"
+      }
+    },
+    "frostvault": {
+      "bpm": 64,
+      "loopSeconds": 30,
+      "key": "E minor",
+      "stems": {
+        "bed": "audio/frostvault-bed.ogg",
+        "pulse": "audio/frostvault-pulse.ogg",
+        "life": "audio/frostvault-life.ogg",
+        "radiance": "audio/frostvault-radiance.ogg"
+      }
+    },
+    "hub": {
+      "bpm": 72,
+      "loopSeconds": 20,
+      "key": "G major",
+      "stems": {
+        "bed": "audio/hub-bed.ogg",
+        "pulse": "audio/hub-pulse.ogg",
+        "life": "audio/hub-life.ogg",
+        "radiance": "audio/hub-radiance.ogg"
+      }
+    },
+    "legacy": {
+      "bpm": 96,
+      "loopSeconds": 30,
+      "key": "C minor",
+      "stems": {
+        "bed": "audio/legacy-bed.ogg",
+        "pulse": "audio/legacy-pulse.ogg",
+        "life": "audio/legacy-life.ogg",
+        "radiance": "audio/legacy-radiance.ogg"
+      }
+    },
+    "skyreach": {
+      "bpm": 80,
+      "loopSeconds": 24,
+      "key": "A major",
+      "stems": {
+        "bed": "audio/skyreach-bed.ogg",
+        "pulse": "audio/skyreach-pulse.ogg",
+        "life": "audio/skyreach-life.ogg",
+        "radiance": "audio/skyreach-radiance.ogg"
+      }
+    },
+    "stonewake": {
+      "bpm": 80,
+      "loopSeconds": 24,
+      "key": "D minor pentatonic",
+      "stems": {
+        "bed": "audio/stonewake-bed.ogg",
+        "pulse": "audio/stonewake-pulse.ogg",
+        "life": "audio/stonewake-life.ogg",
+        "radiance": "audio/stonewake-radiance.ogg"
+      }
+    },
+    "stormpeak": {
+      "bpm": 96,
+      "loopSeconds": 20,
+      "key": "D Dorian",
+      "stems": {
+        "bed": "audio/stormpeak-bed.ogg",
+        "pulse": "audio/stormpeak-pulse.ogg",
+        "life": "audio/stormpeak-life.ogg",
+        "radiance": "audio/stormpeak-radiance.ogg"
+      }
+    },
+    "tidewreck": {
+      "bpm": 80,
+      "loopSeconds": 18,
+      "key": "A minor",
+      "stems": {
+        "bed": "audio/tidewreck-bed.ogg",
+        "pulse": "audio/tidewreck-pulse.ogg",
+        "life": "audio/tidewreck-life.ogg",
+        "radiance": "audio/tidewreck-radiance.ogg"
+      }
+    },
+    "title": {
+      "bpm": 80,
+      "loopSeconds": 24,
+      "key": "D major",
+      "stems": {
+        "bed": "audio/title-bed.ogg",
+        "pulse": "audio/title-pulse.ogg",
+        "life": "audio/title-life.ogg",
+        "radiance": "audio/title-radiance.ogg"
+      }
+    },
+    "verdant": {
+      "bpm": 96,
+      "loopSeconds": 20,
+      "key": "D Lydian",
+      "stems": {
+        "bed": "audio/verdant-bed.ogg",
+        "pulse": "audio/verdant-pulse.ogg",
+        "life": "audio/verdant-life.ogg",
+        "radiance": "audio/verdant-radiance.ogg"
+      }
+    }
+  },
+  "cues": {
+    "aurora": {
+      "src": "audio/cue-aurora.ogg"
+    },
+    "first_spark": {
+      "src": "audio/cue-first-spark.ogg"
+    },
+    "gopher": {
+      "src": "audio/cue-gopher.ogg"
+    },
+    "restore": {
+      "src": "audio/cue-restore.ogg"
+    }
+  }
+}

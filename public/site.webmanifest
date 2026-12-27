@@ -1,14 +1,14 @@
 {
-    "name": "Hackathon Game - A Wonder and Fantasy Game",
-    "short_name": "Hackathon Game",
-    "description": "Pilot a core orb through a scrolling fantasy world, absorb elemental orbs and chain elemental reactions to reach 10,000 points.",
-    "id": "/",
+    "name": "Lost Realms: Wildsong",
+    "short_name": "Lost Realms",
+    "description": "A living-world elemental flight adventure across seven sleeping realms.",
+    "id": "./",
     "start_url": "./",
     "scope": "./",
     "display": "fullscreen",
-    "orientation": "any",
-    "background_color": "#000000",
-    "theme_color": "#28465C",
+    "orientation": "landscape",
+    "background_color": "#070916",
+    "theme_color": "#08131c",
     "lang": "en",
     "dir": "ltr",
     "categories": ["games", "entertainment"],
@@ -29,7 +29,7 @@
             "src": "favicon-512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "any"
+            "purpose": "any maskable"
         }
     ]
 }

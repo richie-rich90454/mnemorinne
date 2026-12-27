@@ -1,0 +1,32 @@
+# Wails v3 server-mode image for Lost Realms: Wildsong.
+# Builds the embedded-assets server binary from the repository root and keeps
+# the standard pure-Go server (`go build .`) as a separate distroless-friendly path.
+
+ARG GO_IMAGE=golang:1.26-alpine
+ARG RUNTIME_IMAGE=gcr.io/distroless/static-debian12
+
+FROM ${GO_IMAGE} AS builder
+
+WORKDIR /app
+
+RUN apk add --no-cache git
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+# dist/ is built before this image (pnpm build) and embedded via go:embed.
+RUN CGO_ENABLED=0 go build -tags "wails,server,production" -trimpath -buildvcs=false -ldflags="-s -w" -o server .
+
+FROM ${RUNTIME_IMAGE}
+
+COPY --from=builder /app/server /server
+
+EXPOSE 6008
+
+# Wails server mode reads WAILS_SERVER_HOST / WAILS_SERVER_PORT.
+ENV WAILS_SERVER_HOST=0.0.0.0
+ENV WAILS_SERVER_PORT=6008
+
+ENTRYPOINT ["/server"]

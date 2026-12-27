@@ -1,150 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Hackathon Game - Free Elemental Reaction Game in Your Browser</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Hackathon Game is a free browser game where you pilot a core orb through a scrolling fantasy world, absorb elemental orbs and chain elemental reactions to reach 10,000 points. Play instantly, no install.">
-        <meta name="keywords" content="Hackathon Game, elemental reaction game, free browser game, fantasy game, orb collecting game, Genshin Impact inspired reactions, play game online, Richard's Blogs">
-        <meta name="author" content="Richard's Blogs">
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-        <meta name="theme-color" content="#28465C">
-        <meta name="color-scheme" content="dark">
-        <link rel="canonical" href="https://hg.richardsblogs.com">
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="en_US">
-        <meta property="og:site_name" content="Richard's Blogs">
-        <meta property="og:title" content="Hackathon Game - A Wonder and Fantasy Game">
-        <meta property="og:description" content="Join the Journey in Hackathon Game, a free browser game where you collect elemental orbs and chain reactions to score points. Play now on Richard's Blogs!">
-        <meta property="og:url" content="https://hg.richardsblogs.com">
-        <meta property="og:image" content="https://hg.richardsblogs.com/favicon-512.png">
-        <meta property="og:image:type" content="image/png">
-        <meta property="og:image:width" content="512">
-        <meta property="og:image:height" content="512">
-        <meta property="og:image:alt" content="Hackathon Game logo: a glowing red core orb inside a diamond">
-        <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Hackathon Game - A Wonder and Fantasy Game">
-        <meta name="twitter:description" content="Join the Journey in Hackathon Game, a free browser game where you collect elemental orbs and perform reactions to score points. Play now!">
-        <meta name="twitter:image" content="https://hg.richardsblogs.com/favicon-512.png">
-        <meta name="twitter:image:alt" content="Hackathon Game logo: a glowing red core orb inside a diamond">
-        <meta name="twitter:site" content="@RichardsBlogs">
-        <link rel="icon" href="favicon.svg" type="image/svg+xml">
-        <link rel="icon" href="favicon.ico" sizes="48x48">
-        <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-        <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
-        <link rel="mask-icon" href="safari-pinned-tab.svg" color="#d80203">
-        <link rel="apple-touch-icon" href="apple-touch-icon.png">
-        <link rel="manifest" href="site.webmanifest">
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@type": "VideoGame",
-                "@id": "https://hg.richardsblogs.com/#game",
-                "name": "Hackathon Game",
-                "alternateName": "Hackathon Game - A Wonder and Fantasy Game",
-                "description": "Hackathon Game is a free browser game where you pilot a core orb through a scrolling fantasy world, absorb elemental orbs and chain elemental reactions to reach 10,000 points.",
-                "url": "https://hg.richardsblogs.com",
-                "image": [
-                    "https://hg.richardsblogs.com/favicon-512.png",
-                    "https://hg.richardsblogs.com/favicon-192.png"
-                ],
-                "screenshot": "https://hg.richardsblogs.com/favicon-512.png",
-                "gamePlatform": ["Web Browser", "Windows", "macOS", "Linux", "Android", "iOS"],
-                "operatingSystem": "Any modern browser with Web Audio support",
-                "browserRequirements": "Requires JavaScript and a browser with HTML5 canvas and Web Audio support.",
-                "applicationCategory": "Game",
-                "genre": ["Arcade Game", "Casual Game", "Fantasy Game", "Elemental Reaction Game"],
-                "playMode": "SinglePlayer",
-                "inLanguage": "en",
-                "keywords": "elemental reaction game, free browser game, fantasy game, orb collecting, arcade game",
-                "isAccessibleForFree": true,
-                "isFamilyFriendly": true,
-                "typicalAgeRange": "All Ages",
-                "softwareVersion": "1.0.0",
-                "datePublished": "2025-05-30",
-                "dateModified": "2026-10-05",
-                "offers": {
-                    "@type": "Offer",
-                    "price": "0",
-                    "priceCurrency": "USD",
-                    "availability": "https://schema.org/InStock"
-                },
-                "potentialAction": {
-                    "@type": "PlayAction",
-                    "target": "https://hg.richardsblogs.com/"
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "Richard's Blogs",
-                    "url": "https://www.richardsblogs.com"
-                },
-                "author": {
-                    "@type": "Person",
-                    "name": "richie-rich90454",
-                    "url": "https://www.richardsblogs.com"
-                }
-            }
-        </script>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <header>
-            <h1 id="page-title">Hackathon Game - A Wonder and Fantasy Game</h1>
-            <p class="notice">Free to play in your browser. Absorb elemental orbs, chain reactions, reach 10,000 points: <a href="rules.html">Rules &amp; how to play</a></p>
-            <p class="notice">&copy; 2025 Richard's Blogs | All Rights Reserved</p>
-            <p class="notice">Main site: <a href="https://www.richardsblogs.com" target="_blank" rel="noopener">www.richardsblogs.com</a></p>
-        </header>
-        <main>
-        <div id="game-container">
-            <canvas id="gameCanvas" width="1280" height="720" aria-label="Hackathon Game play area" role="img">Hackathon Game is a canvas game: guide the glowing core orb to absorb elemental orbs and chain reactions. Use W and S to move up and down, minus and plus to change speed, and reach 10,000 points to win.</canvas>
-        </div>
-        <div id="controls">
-            <h3>Controls</h3>
-            <p>w/s/&uarr;/&darr;/swipe up/swipe down: Move along y-axis</p>
-            <p>-/a/: Decrease Max Speed</p>
-            <p>=/+/d : Increase Max Speed</p>
-            <h3>Statistics</h3>
-            <p id="cursor-speed">Speed: </p>
-            <p id="cursor-max-speed">Max: </p>
-            <p id="cursor-score">Score: </p>
-        </div>
-        </main>
-        <footer aria-label="Footer"></footer>
-        <div id="controls-toggle">
-            <button id="toggleControlsBtn" aria-label="Toggle game controls" aria-expanded="false" aria-controls="touch-controls">Show Controls</button>
-        </div>
-        <div id="touch-controls" role="region" aria-label="Touch controls">
-            <button id="upBtn" aria-label="Move up">&uarr;</button>
-            <button id="downBtn" aria-label="Move down">&darr;</button>
-            <button id="slowerBtn" aria-label="Decrease speed">-</button>
-            <button id="fasterBtn" aria-label="Increase speed">+</button>
-        </div>
-        <div id="startModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
-            <div class="modal-content">
-                <h2 id="startModalTitle" style="text-align: center;">Welcome to Hackathon Game!</h2>
-                <p>Collect elemental orbs to perform reactions and score points!</p>
-                <p>Rules and a guide to the game: <a href="rules.html">Rules</a></p>
-                <ul>
-                    <li>Use W/S to move vertically</li>
-                    <li>Use +/- or A/D to adjust speed</li>
-                    <li>Combine elements for reaction bonuses</li>
-                    <li>Reach 10,000 points to win</li>
-                </ul>
-                <button id="startButton" aria-label="Begin the Journey">Begin the Journey with Wonder!</button>
-            </div>
-        </div>
-        <div id="endModal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
-            <div class="modal-content">
-                <h2 id="endModalTitle">Journey Complete!</h2>
-                <p>Congratulations! You have reached 10,000 points!</p>
-                <h3>Game Metrics</h3>
-                <p id="total-score"></p>
-                <p id="time-taken">Time Taken: </p>
-                <h3>Reactions Performed</h3>
-                <ul id="reaction-list"></ul>
-                <button id="restartButton" aria-label="Play again">Play Again</button>
-            </div>
-        </div>
-        <script type="module" src="script.ts"></script>
-    </body>
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<title>Lost Realms: Wildsong</title>
+	<meta name="description" content="Lost Realms: Wildsong — a luminous flight fable across seven sleeping realms. Gather elemental motes, weave reactions, wake Realmhearts and race the deterministic Flow Trials. Free in your browser.">
+	<meta name="theme-color" content="#08131c">
+	<meta name="color-scheme" content="dark">
+	<meta property="og:title" content="Lost Realms: Wildsong">
+	<meta property="og:description" content="A luminous flight fable across seven sleeping realms. Gather motes, weave reactions, wake the Wildsong.">
+	<meta property="og:type" content="website">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="icon" href="favicon.ico" sizes="48x48">
+	<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+	<link rel="manifest" href="site.webmanifest">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="boot">
+	<div id="app" class="app">
+		<canvas id="game-canvas" aria-label="Lost Realms: Wildsong — live game world" tabindex="-1"></canvas>
+		<div class="vignette" aria-hidden="true"></div>
+		<div class="grain" aria-hidden="true"></div>
+		<div class="screen-fx" aria-hidden="true">
+			<div id="fx-hush" class="fx-hush"></div>
+			<div id="fx-aurora-a" class="fx-aurora fx-aurora-a"></div>
+			<div id="fx-aurora-b" class="fx-aurora fx-aurora-b"></div>
+			<div id="fx-aurora-c" class="fx-aurora fx-aurora-c"></div>
+			<div id="fx-prism" class="fx-prism"></div>
+			<div id="fx-restore" class="fx-restore"><div class="fx-restore-core"></div></div>
+		</div>
+
+		<!-- ================= TITLE ================= -->
+		<section id="title-screen" class="title-screen layer" aria-label="Title screen">
+			<header class="title-top">
+				<div class="brand-chip">
+					<span class="brand-sigil" id="brand-sigil" aria-hidden="true"></span>
+					<span data-i18n="title.eyebrow"></span>
+				</div>
+				<a class="gh-link" href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer" data-i18n-aria="title.star">
+					<span class="gh-star" id="gh-star" aria-hidden="true"></span>
+					<span data-i18n="title.star"></span>
+				</a>
+			</header>
+
+			<div class="title-main">
+				<p class="title-eyebrow" data-i18n="title.eyebrow"></p>
+				<h1 class="title-lockup">
+					<span class="title-name" data-i18n="title.name"></span>
+					<span class="title-script" data-i18n="title.sub"></span>
+				</h1>
+				<p class="title-tagline" data-i18n="title.tagline"></p>
+				<nav class="title-menu" aria-label="Main menu">
+					<button id="btn-continue" class="btn btn-primary" type="button">
+						<span class="btn-label" data-i18n="title.continue"></span>
+						<span class="btn-arrow" aria-hidden="true">→</span>
+					</button>
+					<button id="btn-new" class="btn btn-quiet is-hidden" type="button">
+						<span class="btn-label" data-i18n="title.new"></span>
+					</button>
+					<div class="title-menu-row">
+						<button id="btn-trials" class="btn btn-ghost" type="button"><span data-i18n="title.trials"></span></button>
+						<button id="btn-showcase" class="btn btn-ghost" type="button"><span data-i18n="title.showcase"></span></button>
+					</div>
+					<div class="title-menu-row">
+						<button id="btn-atlas" class="btn btn-ghost" type="button"><span data-i18n="title.atlas"></span></button>
+						<button id="btn-settings" class="btn btn-ghost" type="button"><span data-i18n="title.settings"></span></button>
+						<button id="btn-photo" class="btn btn-ghost" type="button"><span data-i18n="title.photo"></span></button>
+					</div>
+				</nav>
+				<p class="title-hint" data-i18n="title.controls"></p>
+			</div>
+
+			<footer class="title-bottom">
+				<div class="constellation-wrap">
+					<span class="constellation-caption" data-i18n="title.constellation"></span>
+					<div id="constellation" class="constellation" role="group" aria-label="Seven sigils"></div>
+				</div>
+				<div class="title-meta">
+					<span data-i18n="title.starNote"></span>
+					<span class="dot">·</span>
+					<span>v__APP_VERSION__</span>
+				</div>
+			</footer>
+		</section>
+
+		<!-- ================= HUD ================= -->
+		<section id="hud" class="hud layer is-hidden" aria-label="Journey status">
+			<div class="hud-top">
+				<div class="hud-realm">
+					<span class="hud-caps" id="hud-realm-name"></span>
+					<p class="hud-objective" id="hud-objective"></p>
+				</div>
+				<div class="hud-seals" id="hud-seals" aria-hidden="true"></div>
+				<div class="hud-flow">
+					<span class="hud-caps" data-i18n="hud.flow"></span>
+					<strong id="hud-flow-value">0</strong>
+				</div>
+			</div>
+			<div class="hud-bottom">
+				<div class="aura-chip" id="aura-chip">
+					<span class="aura-orb" id="aura-orb" aria-hidden="true"></span>
+					<span class="aura-text"><span class="hud-caps" data-i18n="hud.aura"></span><strong id="aura-name" data-i18n="aura.none"></strong></span>
+					<kbd id="aura-key">E</kbd>
+				</div>
+				<div class="hud-hint" id="hud-hint">
+					<span id="hud-hint-soar">Space</span> <span data-i18n="ctrl.soar"></span>
+					<span class="dot">·</span>
+					<span id="hud-hint-weave">E</span> <span data-i18n="hud.weave"></span>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= TRIAL HUD ================= -->
+		<section id="trial-hud" class="trial-hud layer is-hidden" aria-label="Flow Trial status">
+			<div class="th-top">
+				<div class="th-title">
+					<span class="hud-caps" id="trial-mode-label"></span>
+					<span class="th-seed" id="trial-seed-label"></span>
+				</div>
+				<div class="th-score">
+					<span class="hud-caps" data-i18n="trial.score"></span>
+					<strong id="trial-score">0</strong>
+				</div>
+				<div class="th-time">
+					<span class="hud-caps" data-i18n="trial.time"></span>
+					<strong id="trial-time">1:00</strong>
+				</div>
+			</div>
+			<div class="th-bottom">
+				<div class="aura-chip" id="trial-aura-chip">
+					<span class="aura-orb" id="trial-aura-orb" aria-hidden="true"></span>
+					<span class="aura-text"><span class="hud-caps" data-i18n="hud.aura"></span><strong id="trial-aura-name" data-i18n="aura.none"></strong></span>
+				</div>
+				<div class="th-stats">
+					<span><span class="hud-caps" data-i18n="trial.motes"></span> <b id="trial-motes">0</b></span>
+					<span><span class="hud-caps" data-i18n="trial.reactions"></span> <b id="trial-reactions">0</b></span>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= FLOATING LAYER ================= -->
+		<div id="float-layer" class="float-layer">
+			<div id="realm-banner" class="realm-banner" aria-live="polite">
+				<span class="rb-rule" aria-hidden="true"></span>
+				<span class="rb-name" id="rb-name"></span>
+				<span class="rb-line" id="rb-line"></span>
+				<span class="rb-rule" aria-hidden="true"></span>
+			</div>
+			<div id="reaction-pop" class="reaction-pop" aria-live="polite"></div>
+			<div id="showcase-chip" class="showcase-chip is-hidden">
+				<span class="chip-tag" data-i18n="showcase.badge"></span>
+				<span id="showcase-text"></span>
+			</div>
+			<div id="toasts" class="toasts" aria-live="polite"></div>
+			<div id="egg-pop" class="egg-pop is-hidden" role="status"></div>
+			<div id="inscription" class="inscription is-hidden"></div>
+			<div id="photo-hint" class="photo-hint is-hidden">
+				<span data-i18n="photo.hint"></span>
+				<button id="photo-capture" class="photo-cap" type="button">PNG</button>
+			</div>
+		</div>
+
+		<!-- ================= TOUCH ================= -->
+		<div id="touch-controls" class="touch-controls" aria-hidden="true">
+			<button id="touch-dive" class="touch-btn touch-dive" type="button">
+				<span class="touch-glyph" aria-hidden="true">↓</span><span data-i18n="touch.dive"></span>
+			</button>
+			<button id="touch-weave" class="touch-btn touch-weave" type="button">
+				<span class="touch-glyph" aria-hidden="true">✦</span><span data-i18n="touch.weave"></span>
+			</button>
+		</div>
+
+		<!-- ================= OVERLAYS ================= -->
+		<div id="showcase-complete" class="overlay-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="sc-title">
+			<span class="oc-kicker" data-i18n="showcase.badge"></span>
+			<h2 id="sc-title" data-i18n="showcase.completeTitle"></h2>
+			<p data-i18n="showcase.completeBody"></p>
+			<div class="oc-actions">
+				<button id="showcase-replay" class="btn btn-primary" type="button"><span data-i18n="showcase.replay"></span></button>
+				<button id="showcase-exit" class="btn btn-ghost" type="button"><span data-i18n="showcase.exit"></span></button>
+			</div>
+		</div>
+
+		<div id="ending-overlay" class="overlay-card ending-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+			<span class="oc-kicker" data-i18n="title.sub"></span>
+			<h2 id="end-title" data-i18n="banner.endingTitle"></h2>
+			<p data-i18n="banner.endingBody"></p>
+			<div class="oc-actions">
+				<button id="ending-close" class="btn btn-primary" type="button"><span data-i18n="banner.endingClose"></span></button>
+			</div>
+		</div>
+
+		<!-- ================= MODALS ================= -->
+		<div id="modal-root" class="modal-root is-hidden" aria-hidden="true">
+			<div id="modal-backdrop" class="modal-backdrop"></div>
+			<div id="modal-panel" class="modal-panel" role="dialog" aria-modal="true" tabindex="-1"></div>
+		</div>
+
+		<div id="fps-overlay" class="fps-overlay is-hidden" aria-hidden="true"></div>
+
+		<div id="boot-screen" class="boot-screen">
+			<div class="boot-mark" aria-hidden="true"></div>
+			<p data-i18n="boot.loading"></p>
+		</div>
+		<div id="boot-error" class="overlay-card is-hidden" role="alert">
+			<h2>Lost Realms</h2>
+			<p data-i18n="boot.failed"></p>
+		</div>
+		<div id="sr-status" class="sr-only" aria-live="polite"></div>
+	</div>
+	<script type="module" src="./main.ts"></script>
+</body>
 </html>

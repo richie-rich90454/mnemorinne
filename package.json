@@ -1,28 +1,40 @@
 {
   "name": "lost-realms",
-  "version": "1.0.0",
-  "description": "A game inspired by Minecraft and RPG games in general.",
+  "version": "2.0.0",
+  "description": "Lost Realms: Wildsong - a living-world elemental flight adventure.",
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "go run main.go",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "start": "go run .",
     "dev": "vite dev",
-    "build": "npx tsc --noEmit && vite build",
-    "app": "tauri dev",
-    "app:build": "npm run build && tauri build"
+    "build": "tsc --noEmit && vite build",
+    "app": "wails3 dev",
+    "app:build": "wails3 build",
+    "audio:build": "go run ./cmd/audioforge"
   },
-  "keywords": [],
+  "keywords": [
+    "game",
+    "indie-game",
+    "go",
+    "wails",
+    "pixijs",
+    "webgl",
+    "webaudio",
+    "open-source-game",
+    "elemental"
+  ],
   "author": "richie-rich90454",
   "license": "Apache-2.0",
   "dependencies": {
-    "@tonejs/midi": "^2.0.28",
-    "jquery": "^4.0.0",
-    "tone": "^15.1.22"
+    "pixi.js": "^8.24.0"
   },
   "devDependencies": {
-    "@types/jquery": "^4.0.1",
-    "@types/node": "^26.6.4",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.2"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

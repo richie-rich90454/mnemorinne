@@ -1,0 +1,108 @@
+version: '3'
+
+tasks:
+  go:mod:tidy:
+    summary: Runs go mod tidy
+    internal: true
+    run: once
+    cmds:
+      - go mod tidy
+
+  install:frontend:deps:
+    summary: Install frontend dependencies from the repository root
+    run: once
+    preconditions:
+      - sh: pnpm --version
+        msg: "pnpm not found. Install pnpm 12 (corepack enable)."
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  build:frontend:
+    summary: Build the static frontend into ./dist using the existing Vite config
+    run: once
+    deps:
+      - task: install:frontend:deps
+    cmds:
+      - pnpm build
+
+  dev:frontend:
+    summary: Runs the root Vite dev server for Wails desktop development
+    deps:
+      - task: install:frontend:deps
+    cmds:
+      - pnpm dev --port {{.VITE_PORT}} --strictPort
+
+  generate:bindings:
+    summary: Generates optional typed Wails bindings into src/bindings
+    cmds:
+      - wails3 generate bindings -f '-tags wails' -d src/bindings -clean=true -ts -i
+
+  generate:icons:
+    summary: Generates Windows .ico, macOS .icns and Linux icons from build/appicon.png
+    dir: build
+    sources:
+      - "appicon.png"
+    generates:
+      - "darwin/icons.icns"
+      - "windows/icon.ico"
+      - "linux/icons/16x16.png"
+      - "linux/icons/32x32.png"
+      - "linux/icons/48x48.png"
+      - "linux/icons/64x64.png"
+      - "linux/icons/128x128.png"
+      - "linux/icons/256x256.png"
+      - "linux/icons/512x512.png"
+    cmds:
+      - wails3 generate icons -input appicon.png -macfilename darwin/icons.icns -windowsfilename windows/icon.ico -linuxoutputdir linux/icons -linuxsizes 16,32,48,64,128,256,512
+
+  update:build-assets:
+    summary: Refresh platform build assets from build/config.yml
+    dir: build
+    cmds:
+      - wails3 update build-assets -name "{{.APP_NAME}}" -binaryname "{{.APP_NAME}}" -config config.yml -dir .
+
+  build:server:
+    summary: Builds the Wails v3 server-mode binary with embedded dist and API
+    deps:
+      - task: build:frontend
+    cmds:
+      - go build -tags "wails,server,production" -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}" .
+
+  run:server:
+    summary: Builds and runs the Wails v3 server-mode binary on port 6008
+    deps:
+      - task: build:server
+    cmds:
+      - '"./{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}"'
+
+  build:std-server:
+    summary: Builds the standard pure-Go dist server (no Wails/GUI dependencies)
+    cmds:
+      - go build -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/lostrealms-server{{exeExt}}" .
+
+  build:docker:
+    summary: Builds a minimal Docker image for the Wails server-mode binary
+    deps:
+      - task: build:frontend
+    cmds:
+      - docker build -t {{.TAG | default (printf "%s:latest" .APP_NAME)}} -f build/docker/Dockerfile.server .
+    vars:
+      TAG: "{{.TAG}}"
+    preconditions:
+      - sh: docker info > /dev/null 2>&1
+        msg: "Docker is required to build server images."
+      - sh: test -f build/docker/Dockerfile.server
+        msg: "build/docker/Dockerfile.server not found."
+
+  run:docker:
+    summary: Runs the Wails server-mode Docker image with port 6008 published
+    deps:
+      - task: build:docker
+        vars:
+          TAG:
+            ref: .TAG
+    cmds:
+      - docker run --rm -p {{.PORT | default "6008"}}:6008 {{.TAG | default (printf "%s:latest" .APP_NAME)}}
+    vars:
+      TAG: "{{.TAG}}"
+      PORT: "{{.PORT}}"

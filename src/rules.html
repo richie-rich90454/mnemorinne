@@ -1,385 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Rules &amp; How to Play - Hackathon Game</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Full rules for Hackathon Game: controls, the seven elements, all 15 elemental reactions and their point bonuses, the 4 second energy window, and how to reach 10,000 points.">
-        <meta name="keywords" content="Hackathon Game rules, elemental reactions list, how to play Hackathon Game, orb collecting game guide, Richard's Blogs">
-        <meta name="author" content="Richard's Blogs">
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-        <meta name="theme-color" content="#28465C">
-        <meta name="color-scheme" content="dark">
-        <link rel="canonical" href="https://hg.richardsblogs.com/rules.html">
-        <meta property="og:type" content="article">
-        <meta property="og:locale" content="en_US">
-        <meta property="og:site_name" content="Richard's Blogs">
-        <meta property="og:title" content="Hackathon Game Rules - A Wonder and Fantasy Game">
-        <meta property="og:description" content="Every reaction, control and scoring rule for Hackathon Game: absorb elemental orbs, chain reactions, reach 10,000 points.">
-        <meta property="og:url" content="https://hg.richardsblogs.com/rules.html">
-        <meta property="og:image" content="https://hg.richardsblogs.com/favicon-512.png">
-        <meta property="og:image:type" content="image/png">
-        <meta property="og:image:width" content="512">
-        <meta property="og:image:height" content="512">
-        <meta property="og:image:alt" content="Hackathon Game logo: a glowing red core orb inside a diamond">
-        <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Hackathon Game Rules - A Wonder and Fantasy Game">
-        <meta name="twitter:description" content="Every reaction, control and scoring rule for Hackathon Game: absorb elemental orbs, chain reactions, reach 10,000 points.">
-        <meta name="twitter:image" content="https://hg.richardsblogs.com/favicon-512.png">
-        <meta name="twitter:image:alt" content="Hackathon Game logo: a glowing red core orb inside a diamond">
-        <meta name="twitter:site" content="@RichardsBlogs">
-        <link rel="icon" href="favicon.svg" type="image/svg+xml">
-        <link rel="icon" href="favicon.ico" sizes="48x48">
-        <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-        <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
-        <link rel="mask-icon" href="safari-pinned-tab.svg" color="#d80203">
-        <link rel="apple-touch-icon" href="apple-touch-icon.png">
-        <link rel="manifest" href="site.webmanifest">
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@graph": [
-                    {
-                        "@type": "WebPage",
-                        "@id": "https://hg.richardsblogs.com/rules.html#webpage",
-                        "url": "https://hg.richardsblogs.com/rules.html",
-                        "name": "Hackathon Game Rules - A Wonder and Fantasy Game",
-                        "description": "Full rules for Hackathon Game: controls, elements, all 15 elemental reactions with their point bonuses, and scoring.",
-                        "inLanguage": "en",
-                        "isPartOf": {
-                            "@type": "WebSite",
-                            "@id": "https://hg.richardsblogs.com/#website",
-                            "name": "Hackathon Game",
-                            "url": "https://hg.richardsblogs.com"
-                        },
-                        "about": {
-                            "@id": "https://hg.richardsblogs.com/#game"
-                        },
-                        "breadcrumb": {
-                            "@id": "https://hg.richardsblogs.com/rules.html#breadcrumb"
-                        },
-                        "datePublished": "2025-05-21",
-                        "dateModified": "2026-10-05"
-                    },
-                    {
-                        "@type": "BreadcrumbList",
-                        "@id": "https://hg.richardsblogs.com/rules.html#breadcrumb",
-                        "itemListElement": [
-                            {
-                                "@type": "ListItem",
-                                "position": 1,
-                                "name": "Hackathon Game",
-                                "item": "https://hg.richardsblogs.com/"
-                            },
-                            {
-                                "@type": "ListItem",
-                                "position": 2,
-                                "name": "Rules",
-                                "item": "https://hg.richardsblogs.com/rules.html"
-                            }
-                        ]
-                    },
-                    {
-                        "@type": "VideoGame",
-                        "@id": "https://hg.richardsblogs.com/#game",
-                        "name": "Hackathon Game",
-                        "url": "https://hg.richardsblogs.com",
-                        "inLanguage": "en",
-                        "isAccessibleForFree": true,
-                        "gamePlatform": "Web Browser",
-                        "applicationCategory": "Game"
-                    }
-                ]
-            }
-        </script>
-        <style>
-            :root{
-                --primary-color: #28465C;
-                --accent-color: #1C94E9;
-            }
-            @font-face{
-                font-family: "Noto Sans";
-                src: url("/NotoSans-VariableFont_wdth_wght.ttf");
-                font-weight: 1 1000;
-                font-display: swap;
-            }
-            @font-face{
-                font-family: "EB Garamond";
-                src: url("/EBGaramond-VariableFont_wght.ttf");
-                font-weight: 1 1000;
-                font-display: swap;
-            }
-            body{
-                margin: 0;
-                padding: 0;
-                font-family: "Noto Sans", sans-serif;
-                background-color: #000;
-                color: #FFF;
-                font-size: clamp(14px, 2.7vw, 16px);
-                overflow-x: hidden;
-                overflow-y: scroll;
-            }
-            header{
-                position: relative;
-                width: 100vw;
-                margin: 0 auto;
-            }
-            #page-title{
-                font-family: "Noto Sans", sans-serif;
-                margin: 0;
-                padding: clamp(1rem, 2.2vh, 1.5rem) 0;
-                text-align: center;
-                background-color: var(--primary-color);
-                font-size: clamp(1.5rem, 4.8vw, 2rem);
-                color: #FFF;
-                width: 100vw;
-            }
-            .notice{
-                font-family: "EB Garamond";
-                margin: auto;
-                text-align: center;
-                background-color: var(--primary-color);
-                color: #FFF;
-                font-size: clamp(.7rem, 2vw, .9rem);
-                padding: clamp(.3rem, 1vh, .5rem) 0;
-            }
-            a{
-                color: var(--accent-color);
-            }
-            main{
-                padding: clamp(1rem, 2.7vw, 1.5rem);
-                max-width: 800px;
-                margin: 0 auto;
-            }
-            h2{
-                font-family: "EB Garamond";
-                color: var(--accent-color);
-                font-size: clamp(1.2rem, 4vw, 1.5rem);
-            }
-            p, ul{
-                font-family: "EB Garamond";
-                font-size: clamp(.8rem, 2.7vw, 1rem);
-                line-height: 1.5;
-            }
-            ul{
-                padding-left: clamp(1rem, 2.7vw, 1.5rem);
-            }
-            li{
-                margin-bottom: clamp(.5rem, 1.4vw, .75rem);
-            }
-            .cta{
-                font-family: "Noto Sans", sans-serif;
-                display: inline-block;
-                margin-bottom: clamp(.5rem, 1.4vw, 1rem);
-                padding: clamp(.5rem, 1.4vh, .75rem) clamp(1rem, 2.7vw, 1.5rem);
-                border-radius: clamp(.3rem, 1vw, .4rem);
-                background-color: var(--accent-color);
-                color: #FFF;
-                text-decoration: none;
-                font-weight: bold;
-            }
-            .cta:hover{
-                opacity: .8;
-            }
-            @media (max-width: 768px){
-                main{
-                    padding: clamp(.5rem, 2vw, 1rem);
-                }
-                h2{
-                    font-size: clamp(1rem, 3.8vw, 1.2rem);
-                }
-                p, ul{
-                    font-size: clamp(.7rem, 2vw, .9rem);
-                }
-            }
-            @media (max-width: 480px){
-                main{
-                    padding: clamp(.3rem, 1.4vw, .5rem);
-                }
-                h2{
-                    font-size: clamp(.8rem, 2.7vw, 1rem);
-                }
-                p, ul{
-                    font-size: clamp(.6rem, 1.8vw, .8rem);
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <header>
-            <h1 id="page-title">Hackathon Game - A Wonder and Fantasy Game</h1>
-            <p class="notice"><a href="index.html">Play Hackathon Game</a> - it is free and runs right in your browser</p>
-            <p class="notice">&copy; 2025 Richard's Blogs | All Rights Reserved</p>
-            <p class="notice">Main site: <a href="https://www.richardsblogs.com" target="_blank" rel="noopener">www.richardsblogs.com</a></p>
-        </header>
-        <main>
-            <p><a class="cta" href="index.html" aria-label="Play Hackathon Game now">Play now</a></p>
-            <section id="introduction">
-                <h2>Introduction</h2>
-                <p>Welcome to "Hackathon Game," a browser-based adventure game where you pilot an orb for collecting elemental orbs to trigger powerful reactions and earn points. Your objective is to reach a score of 10,000 points in the shortest amount of time by skillfully navigating and combining elements to speed up this process.</p>
-            </section>
-            <section id="controls">
-                <h2>Controls</h2>
-                <ul>
-                    <li><strong>Vertical Movement</strong>:
-                        <ul>
-                            <li><strong>Keyboard</strong>: Press "W" to move up, "S" to move down.</li>
-                            <li><strong>Touch</strong>: Swipe up or tap the ▲ button to move up, swipe down or tap the ▼ button to move down.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Speed Adjustment</strong>:
-                        <ul>
-                            <li><strong>Keyboard</strong>: Press "-" or "A" to decrease maximum speed, "=", "+", or "D" to increase maximum speed.</li>
-                            <li><strong>Touch</strong>: Tap the "-" button to slow down, "+" button to speed up.</li>
-                        </ul>
-                    </li>
-                </ul>
-            </section>
-            <section id="gameplay-mechanics">
-                <h2>Gameplay Mechanics</h2>
-                <ul>
-                    <li><strong>Collecting Orbs</strong>:
-                        <ul>
-                            <li>Guide your core orb to absorb elemental fragments scattered across the terrain.</li>
-                            <li>Available elements include: Pyra (Fire), Aqua (Water), Voltis (Electric), Flora (Nature), Glacia (Ice), Terra (Stone), and Aero (Wind).</li>
-                        </ul>
-                    </li>
-                    <li><strong>Elemental Reactions</strong>:
-                        <ul>
-                            <li>Absorbing certain combinations of elements triggers special reactions that increase your score.</li>
-                            <li>Reactions fall into categories:
-                                <ul>
-                                    <li><em>Amplifying</em>: Multiplies your base points based on element order.</li>
-                                    <li><em>Transformative</em>: Grants a flat point bonus for combining unstable elements.</li>
-                                    <li><em>Catalytic</em>: Enhances future interactions with bonus effects.</li>
-                                    <li><em>Status</em>: Applies short-lived conditions and minor score boosts.</li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
-                    <li><strong>Energy Timer System</strong>:
-                        <ul>
-                            <li>Each absorbed element activates an energy window lasting 4 seconds.</li>
-                            <li>If another element is collected within this window, it may trigger a reaction based on the combination.</li>
-                            <li>If the timer expires without a match, no reaction occurs and the energy resets.</li>
-                            <li>Transformative and catalytic reactions leave a short-lived result (Lifeburst, Growthspark) that can be triggered again by a matching element for a much larger bonus.</li>
-                        </ul>
-                    </li>
-                </ul>
-            </section>
-            <section id="reactions-list">
-                <h2>Elemental Reactions List</h2>
-                <p>Here are all possible reactions and their effects:</p>
-                <ul>
-                    <li><strong>Steamburst</strong> (Pyra+Aqua or Aqua+Pyra):
-                        <ul>
-                            <li>Amplifying: Multiplies base points by 2 (Pyra first) or 1.5 (Aqua first).</li>
-                        </ul>
-                    </li>
-                    <li><strong>Frostburn</strong> (Pyra+Glacia or Glacia+Pyra):
-                        <ul>
-                            <li>Amplifying: Multiplies base points by 2 (Pyra first) or 1.5 (Glacia first).</li>
-                        </ul>
-                    </li>
-                    <li><strong>Sparkflare</strong> (Voltis+Pyra or Pyra+Voltis):
-                        <ul>
-                            <li>Explosive: Triggers a blast that adds 175 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Chillshock</strong> (Voltis+Glacia or Glacia+Voltis):
-                        <ul>
-                            <li>Frictional: Reduces stability and adds 60 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Voltflow</strong> (Voltis+Aqua or Aqua+Voltis):
-                        <ul>
-                            <li>Conductive: Generates pulse damage, adding 90 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Galeweave</strong> (Aero+Pyra/Aqua/Voltis/Glacia):
-                        <ul>
-                            <li>Dispersive: Scatters energy and adds 60 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Stoneguard</strong> (Terra+Pyra/Aqua/Voltis/Glacia):
-                        <ul>
-                            <li>Shielding: Forms a protective shard and adds 40 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Wildfire</strong> (Pyra+Flora or Flora+Pyra):
-                        <ul>
-                            <li>Burning: Sustains damage and adds 60 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Icebind</strong> (Aqua+Glacia or Glacia+Aqua):
-                        <ul>
-                            <li>Status: Freezes target momentarily, adding 40 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Lifeburst</strong> (Aqua+Flora or Flora+Aqua):
-                        <ul>
-                            <li>Reactive Growth: Creates an energy pod that adds 70 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Growthspark</strong> (Flora+Voltis or Voltis+Flora):
-                        <ul>
-                            <li>Catalytic: Accelerates biological charge and adds 60 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Shockbloom</strong> (Voltis+Growthspark):
-                        <ul>
-                            <li>Chain Effect: Enhances with electric surge, adding 200 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Wildgrowth</strong> (Flora+Growthspark):
-                        <ul>
-                            <li>Chain Effect: Strengthens with rapid bloom, adding 200 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Flamebloom</strong> (Pyra+Lifeburst):
-                        <ul>
-                            <li>Detonative: Causes pod to combust, adding 150 points.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Surgebloom</strong> (Voltis+Lifeburst):
-                        <ul>
-                            <li>Electric Trigger: Zaps the pod into action, adding 150 points.</li>
-                        </ul>
-                    </li>
-                </ul>
-            </section>
-            <section id="scoring">
-                <h2>Scoring</h2>
-                <ul>
-                    <li><strong>Base Points</strong>: Each orb awards points based on its size (radius x 10).</li>
-                    <li><strong>Reaction Bonuses</strong>: Triggering reactions adds bonus points as listed above.</li>
-                    <li><strong>Total Score</strong>: Sum of base points and reaction bonuses; game ends at 10,000 points.</li>
-                </ul>
-            </section>
-            <section id="winning-the-game">
-                <h2>Winning the Game</h2>
-                <p>Achieve a score of 10,000 points to win. Upon completion, you'll see your total score, time taken, and a list of reactions performed.</p>
-            </section>
-            <section id="tips-and-strategies">
-                <h2>Tips and Strategies</h2>
-                <ul>
-                    <li>Memorize reaction combinations to maximize your score.</li>
-                    <li>Time your orb collection to trigger reactions before the timer ends expire.</li>
-                    <li>Chase chain reactions: a Lifeburst or Growthspark left over from the last four seconds is worth far more than its base bonus.</li>
-                </ul>
-            </section>
-            <section id="references">
-                <h2>References</h2>
-                <p>This game draws inspiration from:</p>
-                <ul>
-                    <li><strong>Flappy Bird</strong> - for its general gameplay mechanics.
-                    </li>
-                    <li><strong>Genshin Impact</strong> - for its elemental reaction system, adapted with modifications.
-                    </li>
-                </ul>
-                <p>This game is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>.</p>
-            </section>
-        </main>
-        <footer></footer>
-    </body>
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Rules &amp; How to Play — Lost Realms: Wildsong</title>
+	<meta name="description" content="How to play Lost Realms: Wildsong — flight controls, elemental motes, every reaction and Bloom, seals and Realmhearts, Flow Trials scoring, accessibility and hidden wonders.">
+	<meta name="theme-color" content="#08131c">
+	<meta name="color-scheme" content="dark">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="icon" href="favicon.ico" sizes="48x48">
+	<style>
+		@font-face{
+			font-family: "EB Garamond";
+			src: url("./EBGaramond-VariableFont_wght.ttf") format("truetype");
+			font-weight: 400 800;
+			font-display: swap;
+		}
+		@font-face{
+			font-family: "Noto Sans";
+			src: url("./NotoSans-VariableFont_wdth_wght.ttf") format("truetype");
+			font-weight: 100 900;
+			font-display: swap;
+		}
+		:root{
+			--ink: #04090f;
+			--panel: rgba(12, 24, 37, .82);
+			--gold: #e9c77d;
+			--gold-bright: #ffe6ad;
+			--text: #f3ecdd;
+			--muted: #b6c2cb;
+			--line: rgba(233, 199, 125, .28);
+		}
+		*{ box-sizing: border-box; }
+		html{ scroll-behavior: smooth; }
+		body{
+			margin: 0;
+			font-family: "Noto Sans", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+			color: var(--text);
+			line-height: 1.62;
+			background:
+				radial-gradient(ellipse 70% 40% at 78% 0%, rgba(255, 180, 90, .22), transparent 60%),
+				radial-gradient(ellipse 55% 36% at 8% 12%, rgba(50, 150, 190, .2), transparent 65%),
+				linear-gradient(180deg, #071522 0%, #0a1a27 34%, #07111a 100%);
+			background-attachment: fixed;
+			-webkit-font-smoothing: antialiased;
+		}
+		a{ color: var(--gold-bright); }
+		.wrap{ width: min(980px, 100%); margin: 0 auto; padding: clamp(1.1rem, 3vw, 2.4rem) clamp(1rem, 3vw, 1.8rem) 4rem; }
+		header.hero{ padding: clamp(1.6rem, 5vw, 3.4rem) 0 clamp(1.2rem, 3vw, 2rem); border-bottom: 1px solid var(--line); }
+		.kicker{ font-size: .68rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+		h1{ margin: .35rem 0 0; font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: clamp(2.3rem, 5.6vw, 3.8rem); line-height: 1.02; color: #fff6e6; letter-spacing: -.01em; }
+		h1 em{ font-weight: 500; color: var(--gold-bright); }
+		.lede{ margin: 1rem 0 0; max-width: 44em; font-family: "EB Garamond", Georgia, serif; font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.5; color: #e6dfd0; }
+		.cta-row{ display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+		.cta{ display: inline-flex; align-items: center; gap: .5rem; padding: .8em 1.3em; border-radius: 999px; font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: rgba(6, 14, 22, .5); transition: background .2s, border-color .2s; }
+		.cta:hover{ background: rgba(233, 199, 125, .14); border-color: rgba(255, 230, 173, .65); }
+		.cta.primary{ background: linear-gradient(100deg, #f6dca2, #d9ab5b); color: #1d1406; border-color: transparent; box-shadow: 0 10px 30px rgba(233, 199, 125, .25); }
+		.toc{ display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.4rem 0 0; }
+		.toc a{ padding: .35em .8em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(6, 14, 22, .45); color: #e9e2d3; text-decoration: none; font-size: .74rem; letter-spacing: .04em; }
+		.toc a:hover{ border-color: rgba(255, 230, 173, .6); color: #fff; }
+		section{ margin-top: clamp(1.8rem, 4vw, 2.8rem); }
+		h2{ margin: 0 0 .8rem; font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.1rem); color: #fff4e0; display: flex; align-items: baseline; gap: .6rem; }
+		h2::before{ content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); transform: translateY(-.25em); }
+		h3{ margin: 1.2rem 0 .4rem; font-family: "Noto Sans", sans-serif; font-size: .7rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+		p{ margin: .5rem 0; color: #e7e0d2; }
+		ul{ margin: .4rem 0; padding-left: 1.2rem; color: #e7e0d2; }
+		li{ margin: .28rem 0; }
+		strong{ color: #fff4df; }
+		.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .8rem; }
+		.card{ padding: 1rem 1.1rem 1.05rem; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1); background: var(--panel); box-shadow: 0 14px 36px rgba(0, 0, 0, .25); }
+		.card h3{ margin-top: 0; }
+		.card p{ font-family: "EB Garamond", Georgia, serif; font-size: 1.08rem; line-height: 1.5; }
+		kbd{ display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .25); border-bottom-width: 2px; background: rgba(255, 255, 255, .08); font: 700 .78em/1.5 "Noto Sans", sans-serif; color: #fff3da; }
+		table{ width: 100%; border-collapse: collapse; margin: .7rem 0 .2rem; font-size: .9rem; }
+		th, td{ padding: .55rem .6rem; border-bottom: 1px solid rgba(255, 255, 255, .08); text-align: left; vertical-align: top; }
+		th{ font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border-bottom-color: var(--line); }
+		td:first-child{ font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: 1.06rem; color: #fff4e0; white-space: nowrap; }
+		td:last-child{ font-family: "EB Garamond", Georgia, serif; font-size: 1.04rem; color: #e8e0d0; }
+		.tag{ display: inline-block; padding: .06em .5em; border-radius: 999px; border: 1px solid rgba(233, 199, 125, .3); font: 700 .62rem/1.6 "Noto Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-bright); white-space: nowrap; }
+		.tag.bloom{ border-color: rgba(255, 170, 225, .45); color: #ffc2ec; }
+		.table-wrap{ overflow-x: auto; }
+		.elements{ display: flex; flex-wrap: wrap; gap: .45rem; margin: .8rem 0 .4rem; }
+		.el{ display: inline-flex; align-items: center; gap: .4rem; padding: .28em .75em .28em .55em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(6, 14, 22, .5); font-size: .78rem; font-weight: 600; }
+		.el i{ width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+		footer{ margin-top: 3rem; padding-top: 1.3rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); }
+		footer a{ color: var(--gold-bright); }
+		@media (max-width: 560px){
+			td:first-child{ white-space: normal; }
+			th, td{ padding: .5rem .4rem; }
+		}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+		<header class="hero">
+			<span class="kicker">Lost Realms: Wildsong · Rules &amp; How to Play</span>
+			<h1>Seven sleeping realms.<br>One <em>wandering song</em>.</h1>
+			<p class="lede">Lost Realms: Wildsong is a free, open-source flight fable for the browser. Glide through a luminous atlas of realms, gather elemental motes, weave reactions, wake the seals and Realmhearts, and race the deterministic Flow Trials. You can never fail or die — the world only ever nudges you onward.</p>
+			<div class="cta-row">
+				<a class="cta primary" href="./">Play the game →</a>
+				<a class="cta" href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
+			</div>
+			<nav class="toc" aria-label="Contents">
+				<a href="#controls">Controls</a>
+				<a href="#journey">The Journey</a>
+				<a href="#reactions">Reactions</a>
+				<a href="#trials">Flow Trials</a>
+				<a href="#settings">Accessibility</a>
+				<a href="#wonders">Hidden Wonders</a>
+			</nav>
+		</header>
+
+		<section id="controls">
+			<h2>Controls</h2>
+			<div class="cards">
+				<div class="card">
+					<h3>Fly</h3>
+					<p><strong>Hold</strong> <kbd>Space</kbd> (or <kbd>W</kbd> / <kbd>↑</kbd> / hold left mouse) to soar. Release to glide. Hold <kbd>S</kbd> / <kbd>↓</kbd> to dive. Trim your speed with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd>.</p>
+				</div>
+				<div class="card">
+					<h3>Weave</h3>
+					<p>Press <kbd>E</kbd> (or <kbd>R</kbd> / right mouse) to weave your carried aura forward as a glowing songline. It homes gently toward seals, Realmhearts and hidden things.</p>
+				</div>
+				<div class="card">
+					<h3>Touch</h3>
+					<p>Hold the <strong>left side</strong> of the screen to soar. On the right side, tap to weave or drag down to dive — or use the round Weave and Dive buttons.</p>
+				</div>
+				<div class="card">
+					<h3>Gamepad</h3>
+					<p><strong>A</strong> or <strong>RT</strong> to soar, <strong>B</strong> or <strong>LT</strong> to dive, <strong>X</strong> or <strong>RB</strong> to weave, D-pad or left stick to trim speed, <strong>Start</strong> to pause. Keys can be remapped in Settings; Soar can be Hold or Toggle.</p>
+				</div>
+			</div>
+			<p><kbd>Esc</kbd> pauses, closes panels and leaves Photo Mode. In Photo Mode, <kbd>P</kbd> saves a clean PNG of the world without any UI.</p>
+		</section>
+
+		<section id="journey">
+			<h2>The Journey</h2>
+			<p>Story mode is one continuous, horizontally gliding world: <strong>Heartroot</strong> (the hub), <strong>Verdant Hollow</strong>, <strong>Emberfall</strong>, <strong>Tidewreck</strong>, <strong>Stormpeak</strong>, <strong>Frostvault</strong>, <strong>Stonewake</strong> and the finale, <strong>Skyreach</strong>. Progress saves automatically in your browser.</p>
+			<h3>The Seven Elements</h3>
+			<div class="elements">
+				<span class="el" style="color:#DE0000"><i></i><span style="color:#f4e9dc">Pyra · Fire</span></span>
+				<span class="el" style="color:#1C94E9"><i></i><span style="color:#f4e9dc">Aqua · Water</span></span>
+				<span class="el" style="color:#A24BFF"><i></i><span style="color:#f4e9dc">Voltis · Storm</span></span>
+				<span class="el" style="color:#2FC45A"><i></i><span style="color:#f4e9dc">Flora · Nature</span></span>
+				<span class="el" style="color:#7FE3F2"><i></i><span style="color:#f4e9dc">Glacia · Frost</span></span>
+				<span class="el" style="color:#FFAA44"><i></i><span style="color:#f4e9dc">Terra · Earth</span></span>
+				<span class="el" style="color:#8FE2C6"><i></i><span style="color:#f4e9dc">Aero · Wind</span></span>
+			</div>
+			<div class="cards" style="margin-top:.8rem">
+				<div class="card">
+					<h3>Motes &amp; Auras</h3>
+					<p>Fly through floating motes to carry their element as an <strong>aura</strong>. Collecting a different element while carrying an aura triggers a reaction if the ordered pair is known — and updates your aura.</p>
+				</div>
+				<div class="card">
+					<h3>Seals &amp; Realmhearts</h3>
+					<p>Each realm hides four seals. <strong>Aura seals</strong> wake when you touch or weave the matching aura. <strong>Reaction seals</strong> wake when their named reaction bursts nearby. When all four sing, <strong>weave at the Realmheart</strong> to restore the realm (a 6.4 second musical bloom) and unlock the next one.</p>
+				</div>
+				<div class="card">
+					<h3>Stillness</h3>
+					<p>Dormant realms are hushed and grey, overgrown with Stillness crystals. Touching a crystal only nudges you back — there is no health and no fail state. Stoneguard shields you and shatters crystals. Restoring a realm returns its colour, weather and music.</p>
+				</div>
+				<div class="card">
+					<h3>Blooms</h3>
+					<p><strong>Lifeburst</strong> leaves a <em>Life-pod</em> aura and <strong>Growthspark</strong> leaves a <em>Spark-leaf</em> aura. Carry one into the right element to discover second-order <strong>Blooms</strong>: Shockbloom, Wildgrowth, Flamebloom and Surgebloom.</p>
+				</div>
+			</div>
+		</section>
+
+		<section id="reactions">
+			<h2>Reactions</h2>
+			<p>Order matters: the carried aura is listed first, the collected element second. Aero and Terra only react when carried first. Discovering a reaction records it in the Atlas &amp; Songbook.</p>
+			<div class="table-wrap">
+				<table>
+					<thead><tr><th>Reaction</th><th>Ordered pair(s)</th><th>Effect &amp; bonus</th></tr></thead>
+					<tbody>
+						<tr><td>Steamburst <span class="tag">Amplifying</span></td><td>Pyra → Aqua (×2) · Aqua → Pyra (×1.5)</td><td class="muted">A geyser lifts you upward.</td></tr>
+						<tr><td>Frostburn <span class="tag">Amplifying</span></td><td>Pyra → Glacia (×2) · Glacia → Pyra (×1.5)</td><td>A cold flare pushes you forward.</td></tr>
+						<tr><td>Sparkflare <span class="tag">Transformative</span></td><td>Voltis ↔ Pyra</td><td>A burst of sparks hurls you ahead and up. +175</td></tr>
+						<tr><td>Chillshock <span class="tag">Transformative</span></td><td>Voltis ↔ Glacia</td><td>Static draws nearby motes to you. +60</td></tr>
+						<tr><td>Voltflow <span class="tag">Transformative</span></td><td>Voltis ↔ Aqua</td><td>A current surges your speed. +90</td></tr>
+						<tr><td>Galeweave <span class="tag">Transformative</span></td><td>Aero → Pyra / Aqua / Voltis / Glacia</td><td>A rising gale lifts and carries you. +60</td></tr>
+						<tr><td>Stoneguard <span class="tag">Transformative</span></td><td>Terra → Pyra / Aqua / Voltis / Glacia</td><td>Stone wards orbit you, shattering Stillness crystals. +40</td></tr>
+						<tr><td>Wildfire <span class="tag">Transformative</span></td><td>Pyra ↔ Flora</td><td>Petals blaze into bloom. +60</td></tr>
+						<tr><td>Icebind <span class="tag">Status</span></td><td>Aqua ↔ Glacia</td><td>Frost-song magnetizes motes to you. +40</td></tr>
+						<tr><td>Lifeburst <span class="tag">Transformative</span></td><td>Aqua ↔ Flora</td><td>Leaves a Life-pod aura. +70</td></tr>
+						<tr><td>Growthspark <span class="tag">Catalyzing</span></td><td>Flora ↔ Voltis</td><td>Leaves a Spark-leaf aura. +60</td></tr>
+						<tr><td>Shockbloom <span class="tag bloom">Bloom</span></td><td>Spark-leaf → Voltis</td><td>Storm petals burst outward. +200</td></tr>
+						<tr><td>Wildgrowth <span class="tag bloom">Bloom</span></td><td>Spark-leaf → Flora</td><td>A green ward encircles you. +200</td></tr>
+						<tr><td>Flamebloom <span class="tag bloom">Bloom</span></td><td>Life-pod → Pyra</td><td>A blazing blossom launches you onward. +150</td></tr>
+						<tr><td>Surgebloom <span class="tag bloom">Bloom</span></td><td>Life-pod → Voltis</td><td>Living lightning speeds you on. +150</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section id="trials">
+			<h2>Flow Trials</h2>
+			<p>Flow Trials are 60-second deterministic arcade runs at a fixed 240&nbsp;Hz simulation (14,400 ticks). Everyone with the same seed faces the exact same orbs. The <strong>Daily Trial</strong> uses the seed from the shared server when online, or an identical offline seed derived from the UTC date. <strong>Free Run</strong> lets you pick any seed.</p>
+			<ul>
+				<li><strong>Orbs:</strong> every 54 ticks an orb spawns 1,200&nbsp;px ahead at a seeded height and element. Fly through it with <kbd>Space</kbd> / left side / gamepad <strong>A</strong>.</li>
+				<li><strong>Scoring:</strong> each collected orb is <strong>+10</strong>. Carry an aura into the next orb to trigger one of the eleven trial reactions for a flat bonus: Steamburst 30, Frostburn 30, Sparkflare 40, Wildfire 25, Lifeburst 25, Icebind 20, Voltflow 25, Chillshock 25, Growthspark 30, Galeweave 20, Stoneguard 20.</li>
+				<li><strong>Pickups that do not react leave your aura unchanged.</strong> Blooms never occur in trials.</li>
+				<li><strong>Records:</strong> the game records every input bit (packed LSB-first, base64) and submits <code>{trialId, name, inputs, clientScore}</code> when the API is reachable. Offline, scores are kept in a local leaderboard. Finished runs get a share link on <code>/share/result</code> when online.</li>
+			</ul>
+		</section>
+
+		<section id="settings">
+			<h2>Settings &amp; Accessibility</h2>
+			<div class="cards">
+				<div class="card">
+					<h3>Motion &amp; comfort</h3>
+					<p><strong>Reduce motion</strong> simplifies particles and removes shake and decorative animation. <strong>Screen shake</strong> can be disabled on its own. <strong>Photosensitivity-safe</strong> removes flashes and pulses. The game respects <code>prefers-reduced-motion</code> by default.</p>
+				</div>
+				<div class="card">
+					<h3>Clarity</h3>
+					<p><strong>High contrast</strong> strengthens outlines, keeps element names and glyph labels visible on seals, motes and hidden objects, and dims the Stillness overlay. Every element has its own glyph and colour, never colour alone.</p>
+				</div>
+				<div class="card">
+					<h3>Performance</h3>
+					<p>Quality (Auto / High / Balanced / Performance) adjusts render resolution and particle counts — never the frame rate. The simulation runs at a fixed 240&nbsp;Hz with interpolated rendering every animation frame, and Auto adapts resolution to hold smooth 60–120+&nbsp;fps. A live FPS overlay is available in Settings.</p>
+				</div>
+				<div class="card">
+					<h3>Language &amp; controls</h3>
+					<p>English and 简体中文 are built in. Soar, Weave and Dive keys can be rebound, and Soar can be Hold or Toggle. All progress, settings, discoveries and records are saved locally in your browser.</p>
+				</div>
+			</div>
+		</section>
+
+		<section id="wonders">
+			<h2>Hidden Wonders</h2>
+			<p>Nothing below is required to finish the story — each unlocks a cosmetic trail or Songbook page, and is saved to your journey. Spoilers are gentle.</p>
+			<ul>
+				<li><strong>Verdant Hollow:</strong> a mossy alcove near the start hides a white triangle behind a sleeping vine. Let <em>Lifeburst</em> bloom beside it.</li>
+				<li><strong>Stonewake:</strong> a tiny brass gopher dozes in the aqueduct. A woven songline wakes it.</li>
+				<li><strong>Heartroot:</strong> once three realms are restored, a paper lantern kindles among the roots and keeps an older melody alive.</li>
+				<li><strong>Skyreach:</strong> carry Aero, then collect Glacia, and weave at a hidden spark beneath the open sky.</li>
+				<li><strong>Title screen:</strong> the old ways are remembered by those who know the classic sequence — or who tap the seven sigils in their constellation order.</li>
+			</ul>
+			<p>There is also a curated <strong>Showcase Run</strong> from the title screen: a short guided flight with two seals and an accelerated Realmheart restoration that never touches your main save. Photo Mode freezes the world and hides every UI element for clean captures.</p>
+		</section>
+
+		<footer>
+			<span>© 2025–2026 Lost Realms: Wildsong · Apache-2.0 · <a href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+			<span><a href="./">← Back to the game</a></span>
+		</footer>
+	</div>
+</body>
 </html>

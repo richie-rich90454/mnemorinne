@@ -1,36 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Hackathon Game logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Lost Realms: Wildsong">
   <defs>
-    <linearGradient id="hg-bg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#354f8c"/>
-      <stop offset="100%" stop-color="#4466a2"/>
-    </linearGradient>
-    <radialGradient id="hg-orb" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#d80203"/>
-      <stop offset="5%" stop-color="#d10506"/>
-      <stop offset="10%" stop-color="#c6090c"/>
-      <stop offset="15%" stop-color="#bb0d12"/>
-      <stop offset="20%" stop-color="#b01217"/>
-      <stop offset="25%" stop-color="#9e141a"/>
-      <stop offset="30%" stop-color="#941a21"/>
-      <stop offset="35%" stop-color="#8b1f29"/>
-      <stop offset="40%" stop-color="#80232e"/>
-      <stop offset="45%" stop-color="#752835"/>
-      <stop offset="50%" stop-color="#6c2c3a"/>
-      <stop offset="55%" stop-color="#603140"/>
-      <stop offset="60%" stop-color="#543546"/>
-      <stop offset="65%" stop-color="#493a4c"/>
-      <stop offset="70%" stop-color="#3c3e52"/>
-      <stop offset="75%" stop-color="#324358"/>
-      <stop offset="77.5%" stop-color="#364e63"/>
-      <stop offset="80%" stop-color="#466072"/>
-      <stop offset="82.5%" stop-color="#4b6477"/>
-      <stop offset="85%" stop-color="#486274"/>
-      <stop offset="90%" stop-color="#3d586c"/>
-      <stop offset="95%" stop-color="#334f64"/>
-      <stop offset="100%" stop-color="#325077"/>
+    <radialGradient id="bg" cx="50%" cy="46%" r="68%">
+      <stop offset="0" stop-color="#1c2456"/>
+      <stop offset="1" stop-color="#070916"/>
     </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffeead" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#ffd27a" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="42%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#ffc05a"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#75e6d2"/>
+      <stop offset=".55" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#ffcf6e"/>
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#hg-bg)"/>
-  <circle cx="256" cy="256" r="256" fill="url(#hg-orb)"/>
-  <path d="M256 158.0L354.0 256L256 354.0L158.0 256Z" fill="none" stroke="#140507" stroke-width="14.8"/>
+  <circle cx="512" cy="512" r="496" fill="url(#bg)" stroke="#ffe0a0" stroke-opacity=".65" stroke-width="18"/>
+  <g fill="none" stroke="#ffe0a0" stroke-opacity=".2" stroke-width="5">
+    <circle cx="512" cy="512" r="300"/>
+    <circle cx="512" cy="512" r="360"/>
+    <circle cx="512" cy="512" r="440"/>
+  </g>
+  <g fill="none" stroke-width="30" stroke-linecap="round">
+    <path d="M535 227 A295 295 0 0 1 662 274" stroke="#de0000"/>
+    <path d="M731 338 A295 295 0 0 1 777 453" stroke="#1c94e9"/>
+    <path d="M780 575 A295 295 0 0 1 742 683" stroke="#800089"/>
+    <path d="M669 767 A295 295 0 0 1 563 800" stroke="#009c17"/>
+    <path d="M453 794 A295 295 0 0 1 333 728" stroke="#59cfda"/>
+    <path d="M278 640 A295 295 0 0 1 247 512" stroke="#ffaa44"/>
+    <path d="M262 402 A295 295 0 0 1 345 292" stroke="#75c2aa"/>
+  </g>
+  <path d="M80 690 C300 760 360 470 512 512 C680 560 700 300 940 250" fill="none" stroke="#ffde8c" stroke-opacity=".2" stroke-width="70" stroke-linecap="round"/>
+  <path d="M80 690 C300 760 360 470 512 512 C680 560 700 300 940 250" fill="none" stroke="url(#ribbon)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="190" fill="url(#halo)"/>
+  <circle cx="512" cy="512" r="68" fill="url(#orb)"/>
+  <circle cx="494" cy="490" r="22" fill="#fff" fill-opacity=".85"/>
+  <g fill="#fff4d6" fill-opacity=".7">
+    <circle cx="160" cy="180" r="4"/><circle cx="860" cy="130" r="3"/><circle cx="900" cy="820" r="4"/>
+    <circle cx="140" cy="860" r="3"/><circle cx="760" cy="920" r="3"/><circle cx="330" cy="120" r="2.5"/>
+  </g>
 </svg>
