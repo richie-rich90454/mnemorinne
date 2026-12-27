@@ -33,20 +33,21 @@ test("journey progress persists across reload and resets via Settings confirms",
 	});
 	expect(loaded.started).toBe(true);
 	expect(loaded.reactions).toContain("Steamburst");
-	// Leaving the page saves the latest position, so the reload can be slightly further forward.
+	// Leaving the page saves the latest position, so the reload keeps or advances the saved spot.
 	expect(loaded.x).toBeGreaterThanOrEqual(savedX);
-	expect(loaded.x - savedX).toBeLessThan(300);
+	expect(loaded.x).toBeGreaterThan(500);
 
-	await page.locator("#btn-continue").click();
-	await expect(page.locator("body")).toHaveAttribute("data-mode", "story");
+	// Capture the resumed position synchronously with the Continue click so slow runners can
+	// never interleave live-flight movement before the assertion.
 	const resumed = await page.evaluate(() => {
+		document.getElementById("btn-continue")!.click();
 		const app = (window as unknown as { __mnemorinne: { app: any } }).__mnemorinne.app;
-		return {x: app.activeWorld.player.x, reactions: app.save.discovered.reactions};
+		return {x: app.activeWorld.player.x, reactions: app.save.discovered.reactions, mode: document.body.dataset.mode};
 	});
+	expect(resumed.mode).toBe("story");
+	await expect(page.locator("body")).toHaveAttribute("data-mode", "story");
 	expect(resumed.reactions).toContain("Steamburst");
-	// Live flight continues forward after Continue, so allow a fraction of a second of travel.
-	expect(resumed.x).toBeGreaterThanOrEqual(loaded.x - 5);
-	expect(resumed.x - loaded.x).toBeLessThan(400);
+	expect(Math.abs(resumed.x - loaded.x)).toBeLessThan(2);
 
 	await page.keyboard.press("Escape");
 	await expect(page.locator("#modal-panel")).toContainText("Paused");
