@@ -10,7 +10,7 @@ Lost Realms: Wildsong is being rebuilt in phases from a single-realm hackathon p
 - **Remaining for 1.0:** external playtests and balance/accessibility sign-off, signed Windows/macOS installers, Play Store/App Store signing and release, owned hosting for online leaderboards, and a public launch push.
 - **Not available today:** signed installers, notarized macOS builds, store releases, published container images, or real player/star counts. No dates are promised.
 
-The static build is served by GitHub Pages via `.github/workflows/deploy.yml`; the online API runs wherever the Go server binary is deployed (`PORT`, `LEADERBOARD_PATH`, `ALLOWED_ORIGINS`).
+The static build is served by GitHub Pages at [richie-rich90454.github.io/lost-realms](https://richie-rich90454.github.io/lost-realms/) via `.github/workflows/deploy.yml`; a custom domain such as `hg.richardsblogs.com` can be pointed at it. The online API runs wherever the Go server binary is deployed (`PORT`, `LEADERBOARD_PATH`, `ALLOWED_ORIGINS`).
 
 ## Milestones
 

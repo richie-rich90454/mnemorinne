@@ -42,7 +42,7 @@ body:
     attributes:
       label: Where did it happen?
       options:
-        - Browser (hg.richardsblogs.com)
+        - Browser (GitHub Pages / web build)
         - Static build (dist/)
         - Standard Go server (go build .)
         - Wails server mode

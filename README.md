@@ -4,7 +4,7 @@
 
 **The last Spark of the Heartroot, seven sleeping realms, and a world that answers when you sing it back to life.**
 
-[Play in your browser](https://hg.richardsblogs.com) · [GitHub Pages mirror](https://richie-rich90454.github.io/lost-realms/) · [Download builds](https://github.com/richie-rich90454/lost-realms/releases) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[Play in your browser](https://richie-rich90454.github.io/lost-realms/) · [GitHub](https://github.com/richie-rich90454/lost-realms) · [Download builds](https://github.com/richie-rich90454/lost-realms/releases) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 [![CI](https://github.com/richie-rich90454/lost-realms/actions/workflows/ci.yml/badge.svg)](https://github.com/richie-rich90454/lost-realms/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -76,7 +76,7 @@ Glide with **Soar** and **Dive**, tune your speed with **A/D**, and cast the aur
 
 | I want to... | Start here |
 |---|---|
-| Play right now | **[hg.richardsblogs.com](https://hg.richardsblogs.com)**, no install needed |
+| Play right now | **[richie-rich90454.github.io/lost-realms](https://richie-rich90454.github.io/lost-realms/)**, no install needed |
 | Download a build | [GitHub Releases](https://github.com/richie-rich90454/lost-realms/releases) for the static web bundle, server binaries, and desktop apps (contents follow the [roadmap](docs/ROADMAP.md)) |
 | Host the game myself | Serve `dist/` from GitHub Pages or any static host |
 | Run a server | `go build .` and run the binary, or use the Wails server build |
@@ -233,7 +233,7 @@ The Playwright suite starts the real standard server via `go run .`, plays a ful
 | M5 | Finale + 1.0 | Skyreach finale in repo; remaining work is signed installers, store releases, accessibility/localization sign-off | Finale playable; release signing pending |
 | M6 | Live | Flow Trial seasons, community showcases, store rollouts, operations | Planned |
 
-The roadmap is a plan, not a shipping announcement. The browser build at [hg.richardsblogs.com](https://hg.richardsblogs.com) is deployed from `main` as work lands, with the GitHub Pages mirror at [richie-rich90454.github.io/lost-realms](https://richie-rich90454.github.io/lost-realms/). Every realm, mode, and easter egg described above is playable in the repository today; signed store releases, notarized macOS builds, and iOS signing are later milestones and are not available today. Deliverables and exit gates for each phase live in [docs/ROADMAP.md](docs/ROADMAP.md).
+The roadmap is a plan, not a shipping announcement. The browser build is deployed from `main` to GitHub Pages at [richie-rich90454.github.io/lost-realms](https://richie-rich90454.github.io/lost-realms/); point a custom domain such as `hg.richardsblogs.com` at it whenever you want that address to serve the new build. Every realm, mode, and easter egg described above is playable in the repository today; signed store releases, notarized macOS builds, and iOS signing are later milestones and are not available today. Deliverables and exit gates for each phase live in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 
@@ -256,4 +256,4 @@ Built with [Go](https://go.dev), [Wails](https://wails.io), [PixiJS](https://pix
 
 If Lost Realms: Wildsong made you smile, consider giving the repository a star. Stars are how other players and contributors find a small open-source game, and they help the project reach the people who will help it grow into all seven realms. That is the whole ask: no popups, no nagging.
 
-[Star the repository](https://github.com/richie-rich90454/lost-realms) · [Report an issue](https://github.com/richie-rich90454/lost-realms/issues) · [Play now](https://hg.richardsblogs.com)
+[Star the repository](https://github.com/richie-rich90454/lost-realms) · [Report an issue](https://github.com/richie-rich90454/lost-realms/issues) · [Play now](https://richie-rich90454.github.io/lost-realms/)
