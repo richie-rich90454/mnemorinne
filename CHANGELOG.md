@@ -1,15 +1,30 @@
 # Changelog
 
-All notable changes to Lost Realms: Wildsong are documented in this file.
+All notable changes to Mnemorinne: The World We Left Behind (formerly Lost Realms: Wildsong) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Game modes and real round progression.** Restoring a realm now ends the round with a summary and **Next Realm / Stay a While / Return to Title** choices (the final realm leads into the ending). The title screen adds selectable **Classic** (four target-score levels: 1,000 → 3,000 → 5,000 → 10,000 Flow), **Reaction Rush** (Level 1 Steamburst + Wildfire; Level 2 Frostburn + Voltflow + Stoneguard; Level 3 any Bloom) and **Endless** (a looping, fully restored arena with no finish). Completed runs stop cleanly, record bests and unlock the next level; Classic/Reaction Rush levels and Endless bests persist in `mnemorinne.save.v3`.
+- **Renamed to Mnemorinne: The World We Left Behind.** Official title **Mnemorinne**, subtitle *The World We Left Behind*, tagline "A world remembers what its people have forgotten." The repository moves from `lost-realms` to `mnemorinne`; old GitHub and Pages URLs redirect. The Go module is now `github.com/richie-rich90454/mnemorinne`, the product identifier is `com.richardsblogs.mnemorinne`, and binaries, release assets, and container images carry the `mnemorinne` name (`mnemorinne`, `mnemorinne-server`, `mnemorinne-wails-server`, `ghcr.io/richie-rich90454/mnemorinne`, `ghcr.io/richie-rich90454/mnemorinne-wails`). See [REBRANDING.md](REBRANDING.md) and [RENAME_AUDIT.md](RENAME_AUDIT.md).
+- **Interface returns to the original Hackathon Game identity.** Solid `#28465C` header and title bar with centered title, notice strips, full-bleed black canvas, dark translucent left controls and statistics panel with a 1px `#1C94E9` border, solid `#1C94E9` buttons, blue-bordered `#28465C` start/pause/settings/Atlas/Trials/result panels, and round blue touch buttons. Every screen uses pure Noto Sans; EB Garamond is removed from the UI.
+- **Controls and feel.** Story and Showcase steer the collector directly by drag or hold on the canvas through a fast, overshoot-free spring; W/S, arrow keys, or Space/S also fly and dive; A/D trim forward speed; E, right-click, or the on-screen button weaves. Flow Trials keep the deterministic single-bit hold-to-soar input. The WebGL pass now renders in the same `requestAnimationFrame` as the 240 Hz simulation with no second automatic ticker, the pickup magnet radius is 54 px, and pending weave inputs are preserved across zero-step high-refresh frames.
+- **Saves.** Storage moves to `mnemorinne.save.v3`. Legacy keys (`lostrealms.save.v3`, `lostrealms.save.v2`, `lostrealms.save.v1`) stay readable as compatibility aliases: a valid legacy save is sanitized and migrated into the new key on first load while the legacy value is left untouched, and a corrupt new-key save is preserved under `mnemorinne.save.recovery.<timestamp>` before recovery. Migration is idempotent.
+- **Flow Trial seeds.** Daily seeds now hash `mnemorinne-daily-YYYY-MM-DD` (Go and TypeScript parity) and the server's fallback seeds for other trial IDs use the `mnemorinne-trial-` prefix. Daily leaderboards start fresh under the new seed schedule.
+- **CI and releases.** CI adds an Android debug APK job; the release workflow adds Android arm64 APK/AAB builds (signed with the debug keystore unless signing secrets are configured), a best-effort unsigned iOS Simulator package, GHCR container images for both server modes, and `SHA256SUMS.txt` over all assets. Signed store releases and notarized macOS builds remain unavailable.
+
+### Added
+
+- **Original soundtrack restored.** The original Hackathon Game MIDI theme (`public/hackathon_game.mid`) is back as the in-game background music, embedded as a data URI (`src/client/midi.ts`) and played with the original Tone.js FMSynth arrangement (`src/client/bgm.ts`, `tone` 15.1.22 and `@tonejs/midi` 2.0.28, loaded on first gesture). Sound effects remain procedural Web Audio; the Go `internal/audioforge` pipeline and its committed OGG files remain for cues and offline or experimental tooling.
+- **Rebrand documentation.** [REBRANDING.md](REBRANDING.md), [RENAME_AUDIT.md](RENAME_AUDIT.md), and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
 ## [2.0.0] - Unreleased
 
-The rebuild from a single-page hackathon prototype into Lost Realms: Wildsong. Everything below lands on `main` as the [roadmap](docs/ROADMAP.md) progresses; no release date is set in advance.
+The rebuild from a single-page hackathon prototype into a seven-realm, multi-target open-source game. Everything below lands on `main` as the [roadmap](docs/ROADMAP.md) progresses; no release date is set in advance. This rebuild shipped under the working name Lost Realms: Wildsong; see [Unreleased] for the rename to Mnemorinne: The World We Left Behind and the restored MIDI soundtrack.
 
 ### Added
 
@@ -47,5 +62,5 @@ The rebuild from a single-page hackathon prototype into Lost Realms: Wildsong. E
 
 - Original browser prototype built for the Basis China 2025 Network Hackathon: canvas flight, elemental orbs and reactions, Tone.js sound effects, MIDI soundtrack, and a Go/Fiber static server. Hosted at [hg.richardsblogs.com](https://hg.richardsblogs.com).
 
-[Unreleased]: https://github.com/richie-rich90454/lost-realms/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/richie-rich90454/lost-realms/releases/tag/v2.0.0
+[Unreleased]: https://github.com/richie-rich90454/mnemorinne/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/richie-rich90454/mnemorinne/releases/tag/v2.0.0

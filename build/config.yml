@@ -2,19 +2,19 @@ version: '3'
 
 info:
   companyName: "Richard's Blogs"
-  productName: "Lost Realms"
-  productIdentifier: "com.richardsblogs.lostrealms"
-  description: "Lost Realms: Wildsong - a living-world elemental flight adventure."
+  productName: "Mnemorinne"
+  productIdentifier: "com.richardsblogs.mnemorinne"
+  description: "Mnemorinne: The World We Left Behind - a living-world elemental flight adventure."
   copyright: "(c) 2026, Richard's Blogs"
   comments: "Built with Go, Wails v3, TypeScript and PixiJS."
   version: "2.0.0"
 
 ios:
-  bundleID: "com.richardsblogs.lostrealms"
-  displayName: "Lost Realms"
+  bundleID: "com.richardsblogs.mnemorinne"
+  displayName: "Mnemorinne"
   version: "2.0.0"
   company: "Richard's Blogs"
-  comments: "Lost Realms: Wildsong"
+  comments: "Mnemorinne: The World We Left Behind"
   minIOSVersion: "15.0"
 
 dev_mode:

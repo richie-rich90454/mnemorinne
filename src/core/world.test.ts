@@ -53,6 +53,11 @@ describe("world flight", () => {
 		stepN(w, 900, inp({dive: true}));
 		expect(w.player.y).toBeLessThanOrEqual(790);
 	});
+	it("chases a direct pointer target closely within a third of a second", () => {
+		const w = new World(REALMS, defaultWorldSnapshot(), {x: 700, y: 520});
+		stepN(w, 80, inp({directY: 240}));
+		expect(Math.abs(w.player.y - 240)).toBeLessThan(28);
+	});
 	it("moves forward automatically and lets A/D trim speed", () => {
 		const w = new World(REALMS, defaultWorldSnapshot(), {x: 700, y: 500});
 		const x0 = w.player.x;
@@ -277,6 +282,38 @@ describe("showcase world", () => {
 		const end = stepN(w, 2);
 		expect(end.some(e => e.type === "finish")).toBe(true);
 		expect(w.finished).toBe(true);
+	});
+});
+
+describe("arcade arena", () => {
+	it("unlocks every realm, collects motes and reactions, and wraps without finishing", () => {
+		const state = defaultWorldSnapshot();
+		const startX = REALMS[1].startX + 180;
+		const w = new World(REALMS, state, {arcade: true, x: startX, y: 560});
+		expect(w.arcade).toBe(true);
+		for (const rt of w.realms) expect(w.realmUnlocked(rt)).toBe(true);
+		expect(w.restoredCount()).toBe(0);
+		const rd = w.realms[1];
+		w.player.aura = "Pyra";
+		const aqua = rd.motes.find(m => m.active && m.element === "Aqua" && m.x > startX + 100)!;
+		w.placeAt(aqua.x, aqua.y);
+		const got = stepN(w, 1);
+		expect(got.some(e => e.type === "collect" && e.element === "Aqua")).toBe(true);
+		expect(got.some(e => e.type === "reaction" && e.rule.name === "Steamburst")).toBe(true);
+		expect(w.player.flow).toBeGreaterThanOrEqual(10);
+		// Seals and realmhearts are inert in arcade: touching a node never activates it.
+		const node = rd.nodes[0];
+		w.player.aura = node.def.req as AuraId;
+		w.placeAt(node.def.x, node.def.y);
+		stepN(w, 4);
+		expect(node.active).toBe(false);
+		expect(w.restoring).toBeNull();
+		// Crossing the world's end loops back to the start and never emits a finish event.
+		w.placeAt(w.worldWidth - 160, 500);
+		const loop = stepN(w, 30, inp({right: true}));
+		expect(w.player.x).toBeLessThan(startX + 200);
+		expect(loop.some(e => e.type === "finish")).toBe(false);
+		expect(w.finished).toBe(false);
 	});
 });
 

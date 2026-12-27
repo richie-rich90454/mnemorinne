@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  APP_NAME: "lost-realms"
+  APP_NAME: "mnemorinne"
   BIN_DIR: "bin"
   PACKAGE_MANAGER: 'pnpm'
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'

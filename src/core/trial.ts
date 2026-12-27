@@ -77,11 +77,11 @@ export function utcDateString(date: Date = new Date()): string{
 
 /**
  * Local fallback for the daily trial. Uses the same seed derivation as the Go core
- * (FNV-1a of "lost-realms-daily-YYYY-MM-DD") so offline runs match the online daily board.
+ * (FNV-1a of "mnemorinne-daily-YYYY-MM-DD") so offline runs match the online daily board.
  */
 export function localDaily(date: string): {trialId: string; seed: number; date: string}{
 	const trialId = `daily-${date}`;
-	return {trialId, seed: normalizeSeed(hashString(`lost-realms-daily-${date}`)), date};
+	return {trialId, seed: normalizeSeed(hashString(`mnemorinne-daily-${date}`)), date};
 }
 
 export function randomSeed(): number{

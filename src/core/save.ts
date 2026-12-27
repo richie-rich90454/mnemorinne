@@ -2,7 +2,12 @@ import {REACTION_ORDER} from "./elements";
 import {REALMS, WORLD_WIDTH, Y_MAX, Y_MIN, realmIndexAt, type RealmId} from "./realms";
 import {defaultEggFlags, defaultWorldSnapshot, type EggFlags, type WorldSnapshot} from "./world";
 
-export const SAVE_KEY = "lostrealms.save.v3";
+// Mnemorinne save storage. Schema v3 stays backward compatible with the Lost Realms era: only the
+// storage key moves, and the arcade progress block is additive with defaults for older saves.
+// Legacy keys stay read-only compatibility aliases and are migrated on first load.
+export const SAVE_KEY = "mnemorinne.save.v3";
+export const LEGACY_SAVE_KEYS = ["lostrealms.save.v3", "lostrealms.save.v2", "lostrealms.save.v1"] as const;
+export const RECOVERY_KEY_PREFIX = "mnemorinne.save.recovery.";
 export const SAVE_VERSION = 3;
 
 export type QualitySetting = "auto" | "high" | "balanced" | "performance";
@@ -52,6 +57,14 @@ export interface TrialSave{
 	localLeaderboard: Record<string, TrialLocalEntry[]>;
 }
 
+export interface ArcadeSave{
+	classicLevel: number;
+	rushLevel: number;
+	classicBest: number;
+	rushBest: number;
+	bestEndless: number;
+}
+
 export interface SaveData{
 	version: number;
 	createdAt: number;
@@ -65,6 +78,7 @@ export interface SaveData{
 	player: {realm: string; x: number; y: number};
 	settings: Settings;
 	trial: TrialSave;
+	arcade: ArcadeSave;
 	flags: {tutorialSeen: boolean; endingSeen: boolean};
 }
 
@@ -99,6 +113,7 @@ export function createDefaultSave(prefersReducedMotion = false, now: number = Da
 		player: {realm: "hub", x: 420, y: 520},
 		settings: defaultSettings(prefersReducedMotion),
 		trial: {name: "Wanderer", localBests: {}, localLeaderboard: {}},
+		arcade: {classicLevel: 1, rushLevel: 1, classicBest: 0, rushBest: 0, bestEndless: 0},
 		flags: {tutorialSeen: false, endingSeen: false}
 	};
 }
@@ -188,6 +203,17 @@ function sanitizeWorld(raw: unknown): WorldSnapshot{
 	return base;
 }
 
+function sanitizeArcade(raw: unknown, defaults: ArcadeSave): ArcadeSave{
+	if (!isObj(raw)) return {...defaults};
+	return {
+		classicLevel: Math.round(num(raw.classicLevel, defaults.classicLevel, 1, 4)),
+		rushLevel: Math.round(num(raw.rushLevel, defaults.rushLevel, 1, 3)),
+		classicBest: Math.round(num(raw.classicBest, defaults.classicBest, 0, 10_000_000)),
+		rushBest: Math.round(num(raw.rushBest, defaults.rushBest, 0, 10_000_000)),
+		bestEndless: Math.round(num(raw.bestEndless, defaults.bestEndless, 0, 10_000_000))
+	};
+}
+
 function sanitizeTrial(raw: unknown, defaults: TrialSave): TrialSave{
 	if (!isObj(raw)) return defaults;
 	const name = str(raw.name, defaults.name, 16);
@@ -230,6 +256,7 @@ export function sanitizeSave(raw: unknown, defaults: SaveData): SaveData{
 		player: {...defaults.player},
 		settings: defaults.settings,
 		trial: defaults.trial,
+		arcade: {...defaults.arcade},
 		flags: {...defaults.flags}
 	};
 	const version = typeof raw.version === "number" ? raw.version : 3;
@@ -281,6 +308,7 @@ export function sanitizeSave(raw: unknown, defaults: SaveData): SaveData{
 	if (isObj(raw.player)) out.player = sanitizePlayer(raw.player, defaults.player);
 	out.settings = sanitizeSettings(raw.settings, defaults.settings);
 	out.trial = sanitizeTrial(raw.trial, defaults.trial);
+	out.arcade = sanitizeArcade(raw.arcade, defaults.arcade);
 	if (isObj(raw.flags)){
 		out.flags = {
 			tutorialSeen: bool(raw.flags.tutorialSeen, false),
@@ -347,14 +375,64 @@ function storageOrNull(): Storage | null{
 	return null;
 }
 
-export function loadSave(opts: {now?: number; prefersReducedMotion?: boolean} = {}): SaveData{
-	let raw: string | null = null;
+interface LoadSaveOptions{
+	now?: number;
+	prefersReducedMotion?: boolean;
+	storage?: Storage | null;
+}
+
+function parseRawSave(raw: string | null, opts: {now?: number; prefersReducedMotion?: boolean}): SaveData | null{
+	if (typeof raw !== "string" || raw.trim().length === 0) return null;
+	let parsed: unknown;
 	try{
-		raw = storageOrNull()?.getItem(SAVE_KEY) ?? null;
+		parsed = JSON.parse(raw);
 	} catch {
-		raw = null;
+		return null;
 	}
-	return parseSave(raw, opts);
+	if (!isObj(parsed)) return null;
+	return sanitizeSave(parsed, createDefaultSave(!!opts.prefersReducedMotion, opts.now ?? Date.now()));
+}
+
+function safeGet(storage: Storage, key: string): string | null{
+	try{
+		return storage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Loads the Mnemorinne save, migrating legacy Lost Realms storage safely and idempotently:
+ * - the new key wins when present and valid;
+ * - legacy keys (`lostrealms.save.v3` first) are read only when the new key is absent or corrupt;
+ * - a migrated save is written to the new key while the legacy key is kept untouched as a backup;
+ * - a corrupt value under the new key is preserved in `mnemorinne.save.recovery.<timestamp>`
+ *   before being replaced by the migrated save.
+ */
+export function loadSave(opts: LoadSaveOptions = {}): SaveData{
+	const storage = opts.storage !== undefined ? opts.storage : storageOrNull();
+	if (!storage) return createDefaultSave(!!opts.prefersReducedMotion, opts.now ?? Date.now());
+	const rawNew = safeGet(storage, SAVE_KEY);
+	const current = parseRawSave(rawNew, opts);
+	if (current) return current;
+
+	for (const legacyKey of LEGACY_SAVE_KEYS){
+		const rawLegacy = safeGet(storage, legacyKey);
+		const migrated = parseRawSave(rawLegacy, opts);
+		if (!migrated) continue;
+		try{
+			if (rawNew !== null && rawNew.trim().length > 0){
+				const stamp = new Date(opts.now ?? Date.now()).toISOString().replace(/[:.]/g, "-");
+				const backupKey = RECOVERY_KEY_PREFIX + stamp;
+				if (safeGet(storage, backupKey) === null) storage.setItem(backupKey, rawNew);
+			}
+			storage.setItem(SAVE_KEY, serializeSave(migrated));
+		} catch {
+			// Storage may be full or blocked; the in-memory migrated save is still returned.
+		}
+		return migrated;
+	}
+	return parseSave(rawNew, opts);
 }
 
 export function storeSave(save: SaveData, storage: Storage | null = storageOrNull()): boolean{
@@ -368,7 +446,7 @@ export function storeSave(save: SaveData, storage: Storage | null = storageOrNul
 	}
 }
 
-/** Clears journey progress but keeps settings and Flow Trial records. */
+/** Clears journey, arcade progress and records but keeps settings and Flow Trial records. */
 export function resetJourney(save: SaveData): void{
 	const fresh = createDefaultSave(save.settings.reducedMotion, save.createdAt);
 	save.started = false;
@@ -378,6 +456,7 @@ export function resetJourney(save: SaveData): void{
 	save.trailsUnlocked = fresh.trailsUnlocked;
 	save.trail = fresh.trail;
 	save.player = fresh.player;
+	save.arcade = fresh.arcade;
 	save.flags = fresh.flags;
 }
 

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://hg.richardsblogs.com/sitemap.xml
+Sitemap: https://richie-rich90454.github.io/mnemorinne/sitemap.xml

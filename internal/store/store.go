@@ -25,7 +25,9 @@ const (
 	MaxNameRunes       = 20
 	MaxTrialIDLen      = 40
 	MaxEntriesPerTrial = 5000
-	fileVersion        = 1
+	// MaxTotalEntries bounds the whole store so unauthenticated clients cannot grow the file without limit.
+	MaxTotalEntries = 25000
+	fileVersion     = 1
 )
 
 // Sentinel errors returned by Submit and NormalizeName.
@@ -36,6 +38,7 @@ var (
 	ErrInvalidCount   = errors.New("collected must be non-negative")
 	ErrInvalidCreated = errors.New("createdAt must be RFC3339")
 	ErrTrialFull      = errors.New("trial leaderboard is full")
+	ErrStoreFull      = errors.New("leaderboard storage is full")
 )
 
 // Entry is one stored best-score record. CreatedAt is an RFC3339 UTC timestamp.
@@ -67,10 +70,11 @@ type storeFile struct {
 
 // Store is a concurrency-safe leaderboard store. All methods are safe for concurrent use.
 type Store struct {
-	mu      sync.RWMutex
-	path    string
-	entries map[string]*Entry            // ID -> entry
-	byTrial map[string]map[string]string // trialID -> normalized name -> ID
+	mu       sync.RWMutex
+	path     string
+	entries  map[string]*Entry            // ID -> entry
+	byTrial  map[string]map[string]string // trialID -> normalized name -> ID
+	maxTotal int
 }
 
 var idCounter uint64
@@ -124,9 +128,10 @@ func NormalizeName(raw string) (string, error) {
 // store starts empty instead of failing, so a damaged file never takes the server down.
 func New(path string) (*Store, error) {
 	s := &Store{
-		path:    path,
-		entries: make(map[string]*Entry),
-		byTrial: make(map[string]map[string]string),
+		path:     path,
+		entries:  make(map[string]*Entry),
+		byTrial:  make(map[string]map[string]string),
+		maxTotal: MaxTotalEntries,
 	}
 	if path == "" {
 		return s, nil
@@ -283,6 +288,9 @@ func (s *Store) Submit(in Entry) (rank int, saved Entry, err error) {
 
 	if len(idx) >= MaxEntriesPerTrial {
 		return 0, Entry{}, ErrTrialFull
+	}
+	if limit := s.maxTotal; limit > 0 && len(s.entries) >= limit {
+		return 0, Entry{}, ErrStoreFull
 	}
 	id := newID()
 	for s.entries[id] != nil {

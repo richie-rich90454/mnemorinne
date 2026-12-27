@@ -1,4 +1,4 @@
-// Command audioforge renders the original "Lost Realms: Wildsong" adaptive
+// Command audioforge renders the original "Mnemorinne: The World We Left Behind" adaptive
 // score (four synchronized stems per track plus one-shot cues) as OGG Vorbis
 // files and writes public/audio/manifest.json. Pure Go synthesis; ffmpeg is
 // only used for WAV -> OGG encoding.
@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richie-rich90454/lost-realms/internal/audioforge"
+	"github.com/richie-rich90454/mnemorinne/internal/audioforge"
 )
 
 func main() {

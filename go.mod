@@ -1,4 +1,4 @@
-module github.com/richie-rich90454/lost-realms
+module github.com/richie-rich90454/mnemorinne
 
 go 1.26.0
 

@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {
-	SAVE_KEY, SAVE_VERSION, createDefaultSave, hasProgress, loadSave, parseSave, resetEverything,
-	resetJourney, sanitizeSave, serializeSave, storeSave, type SaveData
+	LEGACY_SAVE_KEYS, RECOVERY_KEY_PREFIX, SAVE_KEY, SAVE_VERSION, createDefaultSave, hasProgress, loadSave,
+	parseSave, resetEverything, resetJourney, sanitizeSave, serializeSave, storeSave, type SaveData
 } from "./save";
 
 class MemStorage{
@@ -14,6 +14,9 @@ class MemStorage{
 	}
 	removeItem(k: string): void{
 		this.map.delete(k);
+	}
+	keys(): string[]{
+		return [...this.map.keys()];
 	}
 }
 
@@ -48,6 +51,7 @@ describe("save", () => {
 			player: {realm: "verdant", x: 3500, y: -55},
 			settings: {master: 7, music: "loud", sfx: -3, quality: "ultra", language: "zh", keys: {soar: "KeyQ", weave: "KeyQ", dive: "Space"}, soarMode: "toggle"},
 			trial: {name: "  ", localBests: {"daily-x": {score: 123.6, at: 5}, bad: 7}, localLeaderboard: {"daily-x": [{name: "A", score: 50, at: 1}, {name: "B", score: 90, at: 2}, null]}},
+			arcade: {classicLevel: 99, rushLevel: -4, classicBest: 1234.6, rushBest: "bad", bestEndless: 5000},
 			flags: {tutorialSeen: true}
 		});
 		const s = parseSave(raw);
@@ -77,6 +81,7 @@ describe("save", () => {
 		expect(s.trial.name).toBe("Wanderer");
 		expect(s.trial.localBests["daily-x"].score).toBe(124);
 		expect(s.trial.localLeaderboard["daily-x"].map(e => e.score)).toEqual([90, 50]);
+		expect(s.arcade).toEqual({classicLevel: 4, rushLevel: 1, classicBest: 1235, rushBest: 0, bestEndless: 5000});
 		expect(s.flags.tutorialSeen).toBe(true);
 	});
 	it("migrates a version 1 save", () => {
@@ -126,6 +131,102 @@ describe("save", () => {
 		// loadSave works with no localStorage in node
 		expect(loadSave().version).toBe(SAVE_VERSION);
 	});
+	describe("Mnemorinne storage migration", () => {
+		it("uses the Mnemorinne key and keeps the Lost Realms keys as legacy aliases", () => {
+			expect(SAVE_KEY).toBe("mnemorinne.save.v3");
+			expect(LEGACY_SAVE_KEYS).toContain("lostrealms.save.v3");
+			const legacy = createDefaultSave(false, 5000);
+			legacy.started = true;
+			legacy.discovered.reactions.push("Steamburst");
+			legacy.world.realms.verdant.nodes[0] = true;
+			legacy.pages.push("firstSpark");
+			legacy.trailsUnlocked.push("firstSpark");
+			legacy.trail = "firstSpark";
+			legacy.settings.language = "zh";
+			legacy.settings.master = 0.35;
+			legacy.trial.localBests["daily-2026-12-27"] = {score: 420, at: 77};
+			legacy.flags.endingSeen = true;
+			const raw = serializeSave(legacy);
+			const storage = new MemStorage();
+			storage.setItem("lostrealms.save.v3", raw);
+
+			const migrated = loadSave({storage: storage as unknown as Storage});
+			expect(migrated.started).toBe(true);
+			expect(migrated.discovered.reactions).toEqual(["Steamburst"]);
+			expect(migrated.world.realms.verdant.nodes[0]).toBe(true);
+			expect(migrated.pages).toContain("firstSpark");
+			expect(migrated.trail).toBe("firstSpark");
+			expect(migrated.settings.language).toBe("zh");
+			expect(migrated.settings.master).toBe(0.35);
+			expect(migrated.trial.localBests["daily-2026-12-27"].score).toBe(420);
+			expect(migrated.flags.endingSeen).toBe(true);
+			expect(storage.getItem(SAVE_KEY)).toBe(serializeSave(migrated));
+			expect(storage.getItem("lostrealms.save.v3")).toBe(raw);
+
+			// Idempotent: a second load reads the new key and leaves both values untouched.
+			const newRaw = storage.getItem(SAVE_KEY);
+			const again = loadSave({storage: storage as unknown as Storage});
+			expect(again).toEqual(migrated);
+			expect(storage.getItem(SAVE_KEY)).toBe(newRaw);
+			expect(storage.getItem("lostrealms.save.v3")).toBe(raw);
+		});
+
+		it("prefers the Mnemorinne save when both keys exist", () => {
+			const storage = new MemStorage();
+			const oldSave = createDefaultSave(false, 1000);
+			oldSave.discovered.reactions.push("Wildfire");
+			const newSave = createDefaultSave(false, 2000);
+			newSave.discovered.reactions.push("Galeweave");
+			storage.setItem("lostrealms.save.v3", serializeSave(oldSave));
+			storage.setItem(SAVE_KEY, serializeSave(newSave));
+			const loaded = loadSave({storage: storage as unknown as Storage});
+			expect(loaded.discovered.reactions).toEqual(["Galeweave"]);
+		});
+
+		it("recovers a corrupt new save from legacy storage and preserves the corrupt value", () => {
+			const storage = new MemStorage();
+			const legacy = createDefaultSave(false, 1000);
+			legacy.started = true;
+			legacy.world.realms.emberfall.restored = true;
+			legacy.world.realms.emberfall.nodes = [true, true, true, true];
+			storage.setItem(SAVE_KEY, "{corrupt-new");
+			storage.setItem("lostrealms.save.v3", serializeSave(legacy));
+			const now = 1_700_000_000_000;
+			const recovered = loadSave({storage: storage as unknown as Storage, now});
+			expect(recovered.started).toBe(true);
+			expect(recovered.world.realms.emberfall.restored).toBe(true);
+			expect(recovered.world.realms.emberfall.nodes).toEqual([true, true, true, true]);
+			const backups = storage.keys().filter(k => k.startsWith(RECOVERY_KEY_PREFIX));
+			expect(backups).toHaveLength(1);
+			expect(storage.getItem(backups[0])).toBe("{corrupt-new");
+			expect(storage.getItem(SAVE_KEY)).toBe(serializeSave(recovered));
+			// Repeating the load does not create more backup entries.
+			loadSave({storage: storage as unknown as Storage, now: now + 5000});
+			expect(storage.keys().filter(k => k.startsWith(RECOVERY_KEY_PREFIX))).toEqual(backups);
+		});
+
+		it("migrates older legacy schema shapes under the old key", () => {
+			const storage = new MemStorage();
+			storage.setItem("lostrealms.save.v1", JSON.stringify({
+				version: 1, started: true, realm: "verdant", x: 3210, y: 480,
+				nodes: ["verdant-0", "verdant-2"], reactions: ["Steamburst"]
+			}));
+			const loaded = loadSave({storage: storage as unknown as Storage});
+			expect(loaded.version).toBe(SAVE_VERSION);
+			expect(loaded.world.realms.verdant.nodes).toEqual([true, false, true, false]);
+			expect(loaded.discovered.reactions).toEqual(["Steamburst"]);
+			expect(storage.getItem(SAVE_KEY)).toBe(serializeSave(loaded));
+			expect(storage.getItem("lostrealms.save.v1")).not.toBeNull();
+		});
+
+		it("returns a clean save when no storage or no save exists", () => {
+			const storage = new MemStorage();
+			expect(loadSave({storage: storage as unknown as Storage}).started).toBe(false);
+			expect(storage.keys()).toEqual([]);
+			expect(loadSave({storage: null}).version).toBe(SAVE_VERSION);
+		});
+	});
+
 	it("resets journey progress while keeping settings and trial records", () => {
 		const s: SaveData = createDefaultSave();
 		s.started = true;
@@ -133,11 +234,14 @@ describe("save", () => {
 		s.settings.master = 0.2;
 		s.discovered.reactions.push("Sparkflare");
 		s.trial.localBests["daily-x"] = {score: 500, at: 1};
+		s.arcade.classicLevel = 4;
+		s.arcade.bestEndless = 9000;
 		s.world.eggs.gopher = true;
 		resetJourney(s);
 		expect(s.started).toBe(false);
 		expect(s.discovered.reactions).toEqual([]);
 		expect(s.world.eggs.gopher).toBe(false);
+		expect(s.arcade).toEqual({classicLevel: 1, rushLevel: 1, classicBest: 0, rushBest: 0, bestEndless: 0});
 		expect(s.settings.language).toBe("zh");
 		expect(s.settings.master).toBe(0.2);
 		expect(s.trial.localBests["daily-x"].score).toBe(500);

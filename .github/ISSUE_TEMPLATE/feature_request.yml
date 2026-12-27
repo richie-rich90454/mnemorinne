@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping shape Lost Realms: Wildsong. Describe the problem or experience first; ideas that solve a real problem are the easiest to plan.
+        Thanks for helping shape Mnemorinne: The World We Left Behind. Describe the problem or experience first; ideas that solve a real problem are the easiest to plan.
 
   - type: textarea
     id: problem

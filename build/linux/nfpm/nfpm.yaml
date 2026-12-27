@@ -3,40 +3,40 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-name: "lost-realms"
+name: "mnemorinne"
 arch: ${GOARCH}
 platform: "linux"
 version: "2.0.0"
 section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: "Lost Realms: Wildsong - a living-world elemental flight adventure."
+description: "Mnemorinne: The World We Left Behind - a living-world elemental flight adventure."
 vendor: "Richard's Blogs"
 homepage: "https://wails.io"
 license: "MIT"
 release: "1"
 
 contents:
-  - src: "./bin/lost-realms"
-    dst: "/usr/local/bin/lost-realms"
+  - src: "./bin/mnemorinne"
+    dst: "/usr/local/bin/mnemorinne"
 
   - src: "./build/linux/icons/16x16.png"
-    dst: "/usr/share/icons/hicolor/16x16/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/16x16/apps/mnemorinne.png"
   - src: "./build/linux/icons/32x32.png"
-    dst: "/usr/share/icons/hicolor/32x32/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/32x32/apps/mnemorinne.png"
   - src: "./build/linux/icons/48x48.png"
-    dst: "/usr/share/icons/hicolor/48x48/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/48x48/apps/mnemorinne.png"
   - src: "./build/linux/icons/64x64.png"
-    dst: "/usr/share/icons/hicolor/64x64/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/64x64/apps/mnemorinne.png"
   - src: "./build/linux/icons/128x128.png"
-    dst: "/usr/share/icons/hicolor/128x128/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/128x128/apps/mnemorinne.png"
   - src: "./build/linux/icons/256x256.png"
-    dst: "/usr/share/icons/hicolor/256x256/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/256x256/apps/mnemorinne.png"
   - src: "./build/linux/icons/512x512.png"
-    dst: "/usr/share/icons/hicolor/512x512/apps/lost-realms.png"
+    dst: "/usr/share/icons/hicolor/512x512/apps/mnemorinne.png"
 
-  - src: "./build/linux/lost-realms.desktop"
-    dst: "/usr/share/applications/lost-realms.desktop"
+  - src: "./build/linux/mnemorinne.desktop"
+    dst: "/usr/share/applications/mnemorinne.desktop"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

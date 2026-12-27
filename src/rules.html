@@ -2,159 +2,186 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Rules &amp; How to Play — Lost Realms: Wildsong</title>
-	<meta name="description" content="How to play Lost Realms: Wildsong — flight controls, elemental motes, every reaction and Bloom, seals and Realmhearts, Flow Trials scoring, accessibility and hidden wonders.">
-	<meta name="theme-color" content="#08131c">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<title>Rules &amp; How to Play - Mnemorinne</title>
+	<meta name="description" content="Rules and how to play Mnemorinne: The World We Left Behind — flight controls, elemental motes, every reaction and Bloom, seals and Realmhearts, Flow Trials scoring, accessibility and hidden wonders.">
+	<meta name="theme-color" content="#28465C">
 	<meta name="color-scheme" content="dark">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<link rel="icon" href="favicon.ico" sizes="48x48">
 	<style>
 		@font-face{
-			font-family: "EB Garamond";
-			src: url("./EBGaramond-VariableFont_wght.ttf") format("truetype");
-			font-weight: 400 800;
-			font-display: swap;
-		}
-		@font-face{
 			font-family: "Noto Sans";
 			src: url("./NotoSans-VariableFont_wdth_wght.ttf") format("truetype");
 			font-weight: 100 900;
+			font-style: normal;
 			font-display: swap;
 		}
 		:root{
-			--ink: #04090f;
-			--panel: rgba(12, 24, 37, .82);
-			--gold: #e9c77d;
-			--gold-bright: #ffe6ad;
-			--text: #f3ecdd;
-			--muted: #b6c2cb;
-			--line: rgba(233, 199, 125, .28);
+			--primary-color: #28465c;
+			--accent-color: #1c94e9;
 		}
-		*{ box-sizing: border-box; }
+		*, *::before, *::after{ box-sizing: border-box; }
 		html{ scroll-behavior: smooth; }
 		body{
 			margin: 0;
-			font-family: "Noto Sans", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-			color: var(--text);
-			line-height: 1.62;
-			background:
-				radial-gradient(ellipse 70% 40% at 78% 0%, rgba(255, 180, 90, .22), transparent 60%),
-				radial-gradient(ellipse 55% 36% at 8% 12%, rgba(50, 150, 190, .2), transparent 65%),
-				linear-gradient(180deg, #071522 0%, #0a1a27 34%, #07111a 100%);
-			background-attachment: fixed;
+			background: #000;
+			color: #fff;
+			font-family: "Noto Sans", sans-serif;
+			font-size: 15px;
+			line-height: 1.6;
 			-webkit-font-smoothing: antialiased;
 		}
-		a{ color: var(--gold-bright); }
-		.wrap{ width: min(980px, 100%); margin: 0 auto; padding: clamp(1.1rem, 3vw, 2.4rem) clamp(1rem, 3vw, 1.8rem) 4rem; }
-		header.hero{ padding: clamp(1.6rem, 5vw, 3.4rem) 0 clamp(1.2rem, 3vw, 2rem); border-bottom: 1px solid var(--line); }
-		.kicker{ font-size: .68rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
-		h1{ margin: .35rem 0 0; font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: clamp(2.3rem, 5.6vw, 3.8rem); line-height: 1.02; color: #fff6e6; letter-spacing: -.01em; }
-		h1 em{ font-weight: 500; color: var(--gold-bright); }
-		.lede{ margin: 1rem 0 0; max-width: 44em; font-family: "EB Garamond", Georgia, serif; font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.5; color: #e6dfd0; }
-		.cta-row{ display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
-		.cta{ display: inline-flex; align-items: center; gap: .5rem; padding: .8em 1.3em; border-radius: 999px; font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: rgba(6, 14, 22, .5); transition: background .2s, border-color .2s; }
-		.cta:hover{ background: rgba(233, 199, 125, .14); border-color: rgba(255, 230, 173, .65); }
-		.cta.primary{ background: linear-gradient(100deg, #f6dca2, #d9ab5b); color: #1d1406; border-color: transparent; box-shadow: 0 10px 30px rgba(233, 199, 125, .25); }
-		.toc{ display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.4rem 0 0; }
-		.toc a{ padding: .35em .8em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(6, 14, 22, .45); color: #e9e2d3; text-decoration: none; font-size: .74rem; letter-spacing: .04em; }
-		.toc a:hover{ border-color: rgba(255, 230, 173, .6); color: #fff; }
-		section{ margin-top: clamp(1.8rem, 4vw, 2.8rem); }
-		h2{ margin: 0 0 .8rem; font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.1rem); color: #fff4e0; display: flex; align-items: baseline; gap: .6rem; }
-		h2::before{ content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); transform: translateY(-.25em); }
-		h3{ margin: 1.2rem 0 .4rem; font-family: "Noto Sans", sans-serif; font-size: .7rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-		p{ margin: .5rem 0; color: #e7e0d2; }
-		ul{ margin: .4rem 0; padding-left: 1.2rem; color: #e7e0d2; }
-		li{ margin: .28rem 0; }
-		strong{ color: #fff4df; }
-		.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .8rem; }
-		.card{ padding: 1rem 1.1rem 1.05rem; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1); background: var(--panel); box-shadow: 0 14px 36px rgba(0, 0, 0, .25); }
-		.card h3{ margin-top: 0; }
-		.card p{ font-family: "EB Garamond", Georgia, serif; font-size: 1.08rem; line-height: 1.5; }
-		kbd{ display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .25); border-bottom-width: 2px; background: rgba(255, 255, 255, .08); font: 700 .78em/1.5 "Noto Sans", sans-serif; color: #fff3da; }
-		table{ width: 100%; border-collapse: collapse; margin: .7rem 0 .2rem; font-size: .9rem; }
-		th, td{ padding: .55rem .6rem; border-bottom: 1px solid rgba(255, 255, 255, .08); text-align: left; vertical-align: top; }
-		th{ font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border-bottom-color: var(--line); }
-		td:first-child{ font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: 1.06rem; color: #fff4e0; white-space: nowrap; }
-		td:last-child{ font-family: "EB Garamond", Georgia, serif; font-size: 1.04rem; color: #e8e0d0; }
-		.tag{ display: inline-block; padding: .06em .5em; border-radius: 999px; border: 1px solid rgba(233, 199, 125, .3); font: 700 .62rem/1.6 "Noto Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-bright); white-space: nowrap; }
-		.tag.bloom{ border-color: rgba(255, 170, 225, .45); color: #ffc2ec; }
-		.table-wrap{ overflow-x: auto; }
-		.elements{ display: flex; flex-wrap: wrap; gap: .45rem; margin: .8rem 0 .4rem; }
-		.el{ display: inline-flex; align-items: center; gap: .4rem; padding: .28em .75em .28em .55em; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(6, 14, 22, .5); font-size: .78rem; font-weight: 600; }
-		.el i{ width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
-		footer{ margin-top: 3rem; padding-top: 1.3rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); }
-		footer a{ color: var(--gold-bright); }
-		@media (max-width: 560px){
-			td:first-child{ white-space: normal; }
-			th, td{ padding: .5rem .4rem; }
+		a{ color: var(--accent-color); }
+		a:hover{ opacity: .8; }
+		:focus-visible{ outline: 2px solid #fff; outline-offset: 2px; }
+
+		/* header: same solid blue bar + three notice rows as the game */
+		.site-header{ background: var(--primary-color); }
+		#page-title{ margin: 0; padding: clamp(.7rem, 2vh, 1.2rem) 12px clamp(.55rem, 1.6vh, .95rem); text-align: center; font-size: clamp(1.15rem, 3.4vw, 2rem); font-weight: 700; line-height: 1.18; }
+		#page-title a{ color: #fff; text-decoration: none; }
+		.notice{ margin: 0; padding: clamp(.28rem, .8vh, .46rem) 12px; text-align: center; font-size: clamp(.68rem, 1.6vw, .86rem); line-height: 1.4; border-top: 1px solid rgba(0, 0, 0, .22); }
+		.notice .sep{ opacity: .65; padding: 0 .25em; }
+
+		.wrap{ width: min(980px, 100%); margin: 0 auto; padding: clamp(1rem, 3vw, 1.8rem) 12px 3rem; }
+
+		.panel{ margin-top: clamp(.9rem, 2.4vw, 1.4rem); padding: clamp(1rem, 2.7vw, 1.5rem); background: var(--primary-color); border: 2px solid var(--accent-color); border-radius: clamp(.5rem, 1.4vw, .75rem); }
+		.panel:first-child{ margin-top: 0; }
+		.hero{ text-align: center; }
+		.kicker{ display: block; font-size: clamp(.72rem, 1.8vw, .84rem); font-weight: 600; color: rgba(255, 255, 255, .86); }
+		.hero h1{ margin: .3rem auto 0; max-width: 20em; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 700; line-height: 1.2; color: var(--accent-color); }
+		.lede{ margin: .6rem auto 0; max-width: 46em; font-size: clamp(.88rem, 2vw, .98rem); line-height: 1.55; color: #fff; }
+		.cta-row{ display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: 1rem; }
+		.btn{ display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: clamp(.5rem, 1.6vh, .7rem) clamp(.9rem, 2.4vw, 1.25rem); border: 1px solid var(--accent-color); border-radius: .4rem; background: var(--accent-color); color: #fff; font-size: clamp(.86rem, 2vw, 1rem); font-weight: 700; line-height: 1.2; text-decoration: none; transition: opacity .2s ease; }
+		.btn:hover{ opacity: .8; }
+		.btn.secondary{ background: transparent; color: #fff; }
+		.btn.secondary:hover{ opacity: 1; background: var(--accent-color); }
+		.toc{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid rgba(255, 255, 255, .2); }
+		.toc a{ padding: .3em .75em; border: 1px solid var(--accent-color); border-radius: .35rem; color: #fff; text-decoration: none; font-size: .82rem; font-weight: 600; line-height: 1.4; }
+		.toc a:hover{ opacity: 1; background: var(--accent-color); }
+
+		h2{ margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 2px solid var(--accent-color); font-size: clamp(1.25rem, 3vw, 1.55rem); font-weight: 700; line-height: 1.2; color: var(--accent-color); }
+		h3{ margin: .8rem 0 .3rem; font-size: .9rem; font-weight: 700; color: #fff; line-height: 1.35; }
+		p{ margin: .45rem 0; font-size: .92rem; line-height: 1.55; color: #fff; }
+		ul{ margin: .4rem 0; padding-left: 1.25rem; }
+		li{ margin: .3rem 0; font-size: .92rem; line-height: 1.55; }
+		strong{ font-weight: 700; color: #fff; }
+		code{ padding: 0 .35em; border-radius: .25rem; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .35); font-family: "Noto Sans", sans-serif; font-size: .86em; color: #fff; }
+
+		.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem; }
+		.card{ padding: .7rem .85rem .8rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); }
+		.card h3{ margin: 0 0 .25rem; padding-bottom: .2rem; border-bottom: 1px solid rgba(28, 148, 233, .6); }
+		.card p{ margin: .2rem 0 0; font-size: .86rem; line-height: 1.55; }
+		.card p + p{ margin-top: .45rem; }
+
+		kbd{ display: inline-block; padding: 0 5px 1px; border-radius: .25rem; border: 1px solid rgba(255, 255, 255, .45); background: rgba(0, 0, 0, .35); font-family: "Noto Sans", sans-serif; font-size: .78em; font-weight: 700; line-height: 1.5; color: #fff; white-space: nowrap; }
+
+		.table-wrap{ margin-top: .6rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); overflow-x: auto; }
+		table{ width: 100%; border-collapse: collapse; }
+		thead th{ padding: .5rem .65rem; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: rgba(0, 0, 0, .3); border-bottom: 2px solid var(--accent-color); white-space: nowrap; }
+		tbody td{ padding: .46rem .65rem; border-bottom: 1px solid rgba(255, 255, 255, .16); vertical-align: top; font-size: .86rem; line-height: 1.48; color: #fff; }
+		tbody tr:last-child td{ border-bottom: none; }
+		td.rx{ min-width: 10.5rem; font-weight: 700; white-space: nowrap; }
+		td.pair{ min-width: 12.5rem; color: rgba(255, 255, 255, .92); }
+		td.effect{ min-width: 13rem; }
+		.tag{ display: inline-block; margin-left: .25rem; padding: 0 .4rem; border-radius: .25rem; border: 1px solid var(--accent-color); background: rgba(0, 0, 0, .3); font-size: .62rem; font-weight: 700; letter-spacing: .02em; line-height: 1.7; text-transform: uppercase; vertical-align: .1em; white-space: nowrap; }
+		.plus{ font-weight: 700; white-space: nowrap; }
+
+		.elements{ display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .2rem; }
+		.el{ display: inline-flex; align-items: center; gap: .4rem; padding: .15em .65em .15em .45em; border: 1px solid var(--accent-color); border-radius: .35rem; background: rgba(0, 0, 0, .22); font-size: .8rem; font-weight: 600; color: #fff; }
+		.el i{ width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+		.note{ margin-top: .65rem; padding: .5rem .7rem; border: 1px solid var(--accent-color); border-radius: .5rem; background: rgba(0, 0, 0, .22); font-size: .88rem; line-height: 1.5; }
+
+		footer.page-foot{ display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; margin-top: .9rem; padding: .9rem .2rem 0; font-size: .8rem; color: rgba(255, 255, 255, .82); }
+		footer.page-foot a{ color: var(--accent-color); }
+
+		@media (max-width: 640px){
+			.wrap{ padding-left: 8px; padding-right: 8px; }
+			.panel{ padding: .85rem .8rem .9rem; }
+			td.rx, td.pair, td.effect{ min-width: 0; white-space: normal; }
+			td.rx{ white-space: nowrap; }
+			tbody td{ padding: .42rem .45rem; }
+			thead th{ padding: .42rem .45rem; }
+		}
+		@media (prefers-reduced-motion: reduce){
+			html{ scroll-behavior: auto; }
+			.btn{ transition: none; }
 		}
 	</style>
 </head>
 <body>
-	<div class="wrap">
-		<header class="hero">
-			<span class="kicker">Lost Realms: Wildsong · Rules &amp; How to Play</span>
-			<h1>Seven sleeping realms.<br>One <em>wandering song</em>.</h1>
-			<p class="lede">Lost Realms: Wildsong is a free, open-source flight fable for the browser. Glide through a luminous atlas of realms, gather elemental motes, weave reactions, wake the seals and Realmhearts, and race the deterministic Flow Trials. You can never fail or die — the world only ever nudges you onward.</p>
+	<header class="site-header">
+		<h1 id="page-title"><a href="./">Mnemorinne: The World We Left Behind</a></h1>
+		<p class="notice">Rules &amp; how to play. Free to play in your browser: <a href="./">Back to the game</a></p>
+		<p class="notice">© 2025 Richard's Blogs | All Rights Reserved</p>
+		<p class="notice">Main site: <a href="https://www.richardsblogs.com" target="_blank" rel="noopener noreferrer">www.richardsblogs.com</a> <span class="sep" aria-hidden="true">|</span> <a href="https://github.com/richie-rich90454/mnemorinne" target="_blank" rel="noopener noreferrer">Star on GitHub</a></p>
+	</header>
+
+	<main class="wrap">
+		<section class="panel hero">
+			<span class="kicker">Mnemorinne: The World We Left Behind · Rules &amp; How to Play</span>
+			<h1>Welcome to Mnemorinne!</h1>
+			<p class="lede">Mnemorinne is a free, open-source browser game: a world half-remembered where you gather elemental motes, weave reactions, wake the seals and Realmhearts, and race the deterministic Flow Trials. Pick Story, Classic, Reaction Rush or Endless on the title screen. You can never fail or die — the world only ever nudges you onward, and every round stops cleanly when its goal is reached.</p>
 			<div class="cta-row">
-				<a class="cta primary" href="./">Play the game →</a>
-				<a class="cta" href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
+				<a class="btn" href="./">Play the game →</a>
+				<a class="btn secondary" href="https://github.com/richie-rich90454/mnemorinne" target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
 			</div>
 			<nav class="toc" aria-label="Contents">
 				<a href="#controls">Controls</a>
 				<a href="#journey">The Journey</a>
+				<a href="#modes">Game Modes</a>
 				<a href="#reactions">Reactions</a>
 				<a href="#trials">Flow Trials</a>
 				<a href="#settings">Accessibility</a>
 				<a href="#wonders">Hidden Wonders</a>
 			</nav>
-		</header>
+		</section>
 
-		<section id="controls">
+		<section class="panel" id="controls">
 			<h2>Controls</h2>
 			<div class="cards">
 				<div class="card">
-					<h3>Fly</h3>
-					<p><strong>Hold</strong> <kbd>Space</kbd> (or <kbd>W</kbd> / <kbd>↑</kbd> / hold left mouse) to soar. Release to glide. Hold <kbd>S</kbd> / <kbd>↓</kbd> to dive. Trim your speed with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd>.</p>
+					<h3>Story, Showcase &amp; Arcade</h3>
+					<p><strong>Drag</strong> the mouse or a finger anywhere to steer toward the pointer, or use <kbd>W</kbd>/<kbd>S</kbd> (<kbd>↑</kbd>/<kbd>↓</kbd>). <kbd>Space</kbd> soars and <kbd>S</kbd> dives. Trim speed with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd>.</p>
 				</div>
 				<div class="card">
 					<h3>Weave</h3>
 					<p>Press <kbd>E</kbd> (or <kbd>R</kbd> / right mouse) to weave your carried aura forward as a glowing songline. It homes gently toward seals, Realmhearts and hidden things.</p>
 				</div>
 				<div class="card">
-					<h3>Touch</h3>
-					<p>Hold the <strong>left side</strong> of the screen to soar. On the right side, tap to weave or drag down to dive — or use the round Weave and Dive buttons.</p>
+					<h3>Flow Trials</h3>
+					<p><strong>Hold</strong> <kbd>Space</kbd>, left mouse or the left half of the screen to soar; release to fall. A quick right-side tap or the <strong>Weave</strong> button weaves your aura.</p>
 				</div>
 				<div class="card">
-					<h3>Gamepad</h3>
-					<p><strong>A</strong> or <strong>RT</strong> to soar, <strong>B</strong> or <strong>LT</strong> to dive, <strong>X</strong> or <strong>RB</strong> to weave, D-pad or left stick to trim speed, <strong>Start</strong> to pause. Keys can be remapped in Settings; Soar can be Hold or Toggle.</p>
+					<h3>Touch &amp; Gamepad</h3>
+					<p>Touch: drag anywhere to steer in Story; hold the left half to soar in Trials. The round <strong>Weave</strong> and <strong>Dive</strong> buttons do the same. Gamepad: <strong>A</strong>/<strong>RT</strong> soar, <strong>B</strong>/<strong>LT</strong> dive, <strong>X</strong>/<strong>RB</strong> weave, D-pad trims speed, <strong>Start</strong> pauses.</p>
 				</div>
 			</div>
-			<p><kbd>Esc</kbd> pauses, closes panels and leaves Photo Mode. In Photo Mode, <kbd>P</kbd> saves a clean PNG of the world without any UI.</p>
+			<div class="note"><strong>Esc</strong> pauses, closes panels and leaves Photo Mode. In Photo Mode, <kbd>P</kbd> saves a clean PNG of the world without any UI. Keys can be remapped in Settings; Soar can be Hold or Toggle.</div>
 		</section>
 
-		<section id="journey">
+		<section class="panel" id="journey">
 			<h2>The Journey</h2>
 			<p>Story mode is one continuous, horizontally gliding world: <strong>Heartroot</strong> (the hub), <strong>Verdant Hollow</strong>, <strong>Emberfall</strong>, <strong>Tidewreck</strong>, <strong>Stormpeak</strong>, <strong>Frostvault</strong>, <strong>Stonewake</strong> and the finale, <strong>Skyreach</strong>. Progress saves automatically in your browser.</p>
 			<h3>The Seven Elements</h3>
 			<div class="elements">
-				<span class="el" style="color:#DE0000"><i></i><span style="color:#f4e9dc">Pyra · Fire</span></span>
-				<span class="el" style="color:#1C94E9"><i></i><span style="color:#f4e9dc">Aqua · Water</span></span>
-				<span class="el" style="color:#A24BFF"><i></i><span style="color:#f4e9dc">Voltis · Storm</span></span>
-				<span class="el" style="color:#2FC45A"><i></i><span style="color:#f4e9dc">Flora · Nature</span></span>
-				<span class="el" style="color:#7FE3F2"><i></i><span style="color:#f4e9dc">Glacia · Frost</span></span>
-				<span class="el" style="color:#FFAA44"><i></i><span style="color:#f4e9dc">Terra · Earth</span></span>
-				<span class="el" style="color:#8FE2C6"><i></i><span style="color:#f4e9dc">Aero · Wind</span></span>
+				<span class="el" style="color:#ff6a4d"><i></i><span style="color:#fff">Pyra · Fire</span></span>
+				<span class="el" style="color:#5fbcff"><i></i><span style="color:#fff">Aqua · Water</span></span>
+				<span class="el" style="color:#c57bff"><i></i><span style="color:#fff">Voltis · Storm</span></span>
+				<span class="el" style="color:#6fe08a"><i></i><span style="color:#fff">Flora · Nature</span></span>
+				<span class="el" style="color:#9fe9f4"><i></i><span style="color:#fff">Glacia · Frost</span></span>
+				<span class="el" style="color:#ffc470"><i></i><span style="color:#fff">Terra · Earth</span></span>
+				<span class="el" style="color:#a5ead4"><i></i><span style="color:#fff">Aero · Wind</span></span>
 			</div>
-			<div class="cards" style="margin-top:.8rem">
+			<div class="cards" style="margin-top:.7rem">
 				<div class="card">
 					<h3>Motes &amp; Auras</h3>
 					<p>Fly through floating motes to carry their element as an <strong>aura</strong>. Collecting a different element while carrying an aura triggers a reaction if the ordered pair is known — and updates your aura.</p>
 				</div>
 				<div class="card">
 					<h3>Seals &amp; Realmhearts</h3>
-					<p>Each realm hides four seals. <strong>Aura seals</strong> wake when you touch or weave the matching aura. <strong>Reaction seals</strong> wake when their named reaction bursts nearby. When all four sing, <strong>weave at the Realmheart</strong> to restore the realm (a 6.4 second musical bloom) and unlock the next one.</p>
+					<p>Each realm hides four seals. <strong>Aura seals</strong> wake when you touch or weave the matching aura. <strong>Reaction seals</strong> wake when their named reaction bursts nearby. When all four sing, <strong>weave at the Realmheart</strong> to restore the realm (a 6.4 second musical bloom) and unlock the next one. When the bloom ends, the flight pauses and offers <strong>Next Realm</strong>, <strong>Stay a While</strong>, or <strong>Return to Title</strong>. After Skyreach, the ending appears and you can keep wandering.</p>
 				</div>
 				<div class="card">
 					<h3>Stillness</h3>
@@ -167,45 +194,69 @@
 			</div>
 		</section>
 
-		<section id="reactions">
+		<section class="panel" id="modes">
+			<h2>Game Modes</h2>
+			<p>Choose a mode on the title screen. Story and the three arcade modes share the same direct steering and weave controls; arcade runs use a separate, fully restored arena so they never change your story seals, Realmhearts or journal restoration.</p>
+			<div class="cards">
+				<div class="card">
+					<h3>Story</h3>
+					<p>The seven-realm campaign from Heartroot to Skyreach. Each restored realm stops the flight with a summary and a choice: jump straight to the next realm, stay and explore, or return to the title. Progress saves automatically across reloads.</p>
+				</div>
+				<div class="card">
+					<h3>Classic</h3>
+					<p>Four target-score levels ending at 1,000 · 3,000 · 5,000 · <strong>10,000 Flow</strong> — the last is the original Hackathon Game's 10,000-point finish line. Reaching the target stops the run, records your Flow and unlocks the next level. The deepest unlocked level is remembered on this device.</p>
+				</div>
+				<div class="card">
+					<h3>Reaction Rush</h3>
+					<p>Three reaction-combination levels. <strong>Level 1:</strong> Steamburst + Wildfire. <strong>Level 2:</strong> Frostburn + Voltflow + Stoneguard. <strong>Level 3:</strong> perform any Bloom (Shockbloom, Wildgrowth, Flamebloom or Surgebloom). Required reactions show as seals in the HUD; completing the set stops the run and unlocks the next level.</p>
+				</div>
+				<div class="card">
+					<h3>Endless</h3>
+					<p>No finishing line. The arena loops through all seven restored realms as you collect motes, chain reactions and chase your best Flow. Pause with <kbd>Esc</kbd> and return to the title whenever you like; your best Endless Flow is saved.</p>
+				</div>
+			</div>
+			<div class="note">Every arcade level result offers <strong>Next Level</strong> (when another level follows), <strong>Play Again</strong> or <strong>Back to Title</strong>. Pause any run with <kbd>Esc</kbd> for the Atlas, Settings, Photo Mode or Return to Title.</div>
+		</section>
+
+		<section class="panel" id="reactions">
 			<h2>Reactions</h2>
 			<p>Order matters: the carried aura is listed first, the collected element second. Aero and Terra only react when carried first. Discovering a reaction records it in the Atlas &amp; Songbook.</p>
 			<div class="table-wrap">
 				<table>
 					<thead><tr><th>Reaction</th><th>Ordered pair(s)</th><th>Effect &amp; bonus</th></tr></thead>
 					<tbody>
-						<tr><td>Steamburst <span class="tag">Amplifying</span></td><td>Pyra → Aqua (×2) · Aqua → Pyra (×1.5)</td><td class="muted">A geyser lifts you upward.</td></tr>
-						<tr><td>Frostburn <span class="tag">Amplifying</span></td><td>Pyra → Glacia (×2) · Glacia → Pyra (×1.5)</td><td>A cold flare pushes you forward.</td></tr>
-						<tr><td>Sparkflare <span class="tag">Transformative</span></td><td>Voltis ↔ Pyra</td><td>A burst of sparks hurls you ahead and up. +175</td></tr>
-						<tr><td>Chillshock <span class="tag">Transformative</span></td><td>Voltis ↔ Glacia</td><td>Static draws nearby motes to you. +60</td></tr>
-						<tr><td>Voltflow <span class="tag">Transformative</span></td><td>Voltis ↔ Aqua</td><td>A current surges your speed. +90</td></tr>
-						<tr><td>Galeweave <span class="tag">Transformative</span></td><td>Aero → Pyra / Aqua / Voltis / Glacia</td><td>A rising gale lifts and carries you. +60</td></tr>
-						<tr><td>Stoneguard <span class="tag">Transformative</span></td><td>Terra → Pyra / Aqua / Voltis / Glacia</td><td>Stone wards orbit you, shattering Stillness crystals. +40</td></tr>
-						<tr><td>Wildfire <span class="tag">Transformative</span></td><td>Pyra ↔ Flora</td><td>Petals blaze into bloom. +60</td></tr>
-						<tr><td>Icebind <span class="tag">Status</span></td><td>Aqua ↔ Glacia</td><td>Frost-song magnetizes motes to you. +40</td></tr>
-						<tr><td>Lifeburst <span class="tag">Transformative</span></td><td>Aqua ↔ Flora</td><td>Leaves a Life-pod aura. +70</td></tr>
-						<tr><td>Growthspark <span class="tag">Catalyzing</span></td><td>Flora ↔ Voltis</td><td>Leaves a Spark-leaf aura. +60</td></tr>
-						<tr><td>Shockbloom <span class="tag bloom">Bloom</span></td><td>Spark-leaf → Voltis</td><td>Storm petals burst outward. +200</td></tr>
-						<tr><td>Wildgrowth <span class="tag bloom">Bloom</span></td><td>Spark-leaf → Flora</td><td>A green ward encircles you. +200</td></tr>
-						<tr><td>Flamebloom <span class="tag bloom">Bloom</span></td><td>Life-pod → Pyra</td><td>A blazing blossom launches you onward. +150</td></tr>
-						<tr><td>Surgebloom <span class="tag bloom">Bloom</span></td><td>Life-pod → Voltis</td><td>Living lightning speeds you on. +150</td></tr>
+						<tr><td class="rx">Steamburst <span class="tag">Amplifying</span></td><td class="pair">Pyra → Aqua (×2) · Aqua → Pyra (×1.5)</td><td class="effect">A geyser lifts you upward.</td></tr>
+						<tr><td class="rx">Frostburn <span class="tag">Amplifying</span></td><td class="pair">Pyra → Glacia (×2) · Glacia → Pyra (×1.5)</td><td class="effect">A cold flare pushes you forward.</td></tr>
+						<tr><td class="rx">Sparkflare <span class="tag">Transformative</span></td><td class="pair">Voltis ↔ Pyra</td><td class="effect">A burst of sparks hurls you ahead and up. <span class="plus">+175</span></td></tr>
+						<tr><td class="rx">Chillshock <span class="tag">Transformative</span></td><td class="pair">Voltis ↔ Glacia</td><td class="effect">Static draws nearby motes to you. <span class="plus">+60</span></td></tr>
+						<tr><td class="rx">Voltflow <span class="tag">Transformative</span></td><td class="pair">Voltis ↔ Aqua</td><td class="effect">A current surges your speed. <span class="plus">+90</span></td></tr>
+						<tr><td class="rx">Galeweave <span class="tag">Transformative</span></td><td class="pair">Aero → Pyra / Aqua / Voltis / Glacia</td><td class="effect">A rising gale lifts and carries you. <span class="plus">+60</span></td></tr>
+						<tr><td class="rx">Stoneguard <span class="tag">Transformative</span></td><td class="pair">Terra → Pyra / Aqua / Voltis / Glacia</td><td class="effect">Stone wards orbit you, shattering Stillness crystals. <span class="plus">+40</span></td></tr>
+						<tr><td class="rx">Wildfire <span class="tag">Transformative</span></td><td class="pair">Pyra ↔ Flora</td><td class="effect">Petals blaze into bloom. <span class="plus">+60</span></td></tr>
+						<tr><td class="rx">Icebind <span class="tag">Status</span></td><td class="pair">Aqua ↔ Glacia</td><td class="effect">Frost-song magnetizes motes to you. <span class="plus">+40</span></td></tr>
+						<tr><td class="rx">Lifeburst <span class="tag">Transformative</span></td><td class="pair">Aqua ↔ Flora</td><td class="effect">Leaves a Life-pod aura. <span class="plus">+70</span></td></tr>
+						<tr><td class="rx">Growthspark <span class="tag">Catalyzing</span></td><td class="pair">Flora ↔ Voltis</td><td class="effect">Leaves a Spark-leaf aura. <span class="plus">+60</span></td></tr>
+						<tr><td class="rx">Shockbloom <span class="tag">Bloom</span></td><td class="pair">Spark-leaf → Voltis</td><td class="effect">Storm petals burst outward. <span class="plus">+200</span></td></tr>
+						<tr><td class="rx">Wildgrowth <span class="tag">Bloom</span></td><td class="pair">Spark-leaf → Flora</td><td class="effect">A green ward encircles you. <span class="plus">+200</span></td></tr>
+						<tr><td class="rx">Flamebloom <span class="tag">Bloom</span></td><td class="pair">Life-pod → Pyra</td><td class="effect">A blazing blossom launches you onward. <span class="plus">+150</span></td></tr>
+						<tr><td class="rx">Surgebloom <span class="tag">Bloom</span></td><td class="pair">Life-pod → Voltis</td><td class="effect">Living lightning speeds you on. <span class="plus">+150</span></td></tr>
 					</tbody>
 				</table>
 			</div>
 		</section>
 
-		<section id="trials">
+		<section class="panel" id="trials">
 			<h2>Flow Trials</h2>
 			<p>Flow Trials are 60-second deterministic arcade runs at a fixed 240&nbsp;Hz simulation (14,400 ticks). Everyone with the same seed faces the exact same orbs. The <strong>Daily Trial</strong> uses the seed from the shared server when online, or an identical offline seed derived from the UTC date. <strong>Free Run</strong> lets you pick any seed.</p>
 			<ul>
-				<li><strong>Orbs:</strong> every 54 ticks an orb spawns 1,200&nbsp;px ahead at a seeded height and element. Fly through it with <kbd>Space</kbd> / left side / gamepad <strong>A</strong>.</li>
+				<li><strong>Orbs:</strong> every 54 ticks an orb spawns 1,200&nbsp;px ahead at a seeded height and element. Hold <kbd>Space</kbd> / left side / gamepad <strong>A</strong> to soar through it.</li>
 				<li><strong>Scoring:</strong> each collected orb is <strong>+10</strong>. Carry an aura into the next orb to trigger one of the eleven trial reactions for a flat bonus: Steamburst 30, Frostburn 30, Sparkflare 40, Wildfire 25, Lifeburst 25, Icebind 20, Voltflow 25, Chillshock 25, Growthspark 30, Galeweave 20, Stoneguard 20.</li>
 				<li><strong>Pickups that do not react leave your aura unchanged.</strong> Blooms never occur in trials.</li>
 				<li><strong>Records:</strong> the game records every input bit (packed LSB-first, base64) and submits <code>{trialId, name, inputs, clientScore}</code> when the API is reachable. Offline, scores are kept in a local leaderboard. Finished runs get a share link on <code>/share/result</code> when online.</li>
 			</ul>
 		</section>
 
-		<section id="settings">
+		<section class="panel" id="settings">
 			<h2>Settings &amp; Accessibility</h2>
 			<div class="cards">
 				<div class="card">
@@ -227,7 +278,7 @@
 			</div>
 		</section>
 
-		<section id="wonders">
+		<section class="panel" id="wonders">
 			<h2>Hidden Wonders</h2>
 			<p>Nothing below is required to finish the story — each unlocks a cosmetic trail or Songbook page, and is saved to your journey. Spoilers are gentle.</p>
 			<ul>
@@ -240,10 +291,10 @@
 			<p>There is also a curated <strong>Showcase Run</strong> from the title screen: a short guided flight with two seals and an accelerated Realmheart restoration that never touches your main save. Photo Mode freezes the world and hides every UI element for clean captures.</p>
 		</section>
 
-		<footer>
-			<span>© 2025–2026 Lost Realms: Wildsong · Apache-2.0 · <a href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+		<footer class="page-foot">
+			<span>© 2025–2026 Richard's Blogs · Mnemorinne · Apache-2.0 · <a href="https://github.com/richie-rich90454/mnemorinne" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
 			<span><a href="./">← Back to the game</a></span>
 		</footer>
-	</div>
+	</main>
 </body>
 </html>

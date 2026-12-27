@@ -340,7 +340,7 @@ export class WorldRenderer{
 		this.lanternSprite.anchor.set(0.5, 0.85);
 		this.lanternText = new Text({
 			text: "2025",
-			style: {fontFamily: "EB Garamond, Georgia, serif", fontSize: 46, fontWeight: "bold", fill: "#ffe2a0", stroke: {color: "#5a2c0e", width: 7}, letterSpacing: 2}
+			style: {fontFamily: "Noto Sans, Segoe UI, sans-serif", fontSize: 46, fontWeight: "bold", fill: "#ffe2a0", stroke: {color: "#5a2c0e", width: 7}, letterSpacing: 2}
 		});
 		this.lanternText.anchor.set(0.5);
 		this.lanternText.visible = false;
@@ -935,6 +935,10 @@ export class WorldRenderer{
 		if (!this.camInit){
 			this.camX = target;
 			this.camInit = true;
+		} else if (Math.abs(target - this.camX) > viewW * 1.5){
+			// Teleports (arcade wrap, next realm, fast travel) snap the camera instead of sweeping
+			// across the entire world.
+			this.camX = target;
 		} else {
 			this.camX += (target - this.camX) * (1 - Math.exp(-stiffness * d));
 		}
@@ -1378,7 +1382,7 @@ export class WorldRenderer{
 	}
 
 	private renderEggs(world: World, camX: number, viewW: number, tSec: number, opts: RenderOpts): void{
-		if (world.showcase) return;
+		if (world.showcase || world.arcade) return;
 		const eggs = world.state.eggs;
 		const inView = (x: number): boolean => x > camX - 200 && x < camX + viewW + 200;
 		this.alcoveSprite.visible = false;

@@ -5,13 +5,13 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "lost-realms"
+    !define INFO_PROJECTNAME "mnemorinne"
 !endif
 !ifndef INFO_COMPANYNAME
     !define INFO_COMPANYNAME "Richard's Blogs"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "Lost Realms"
+    !define INFO_PRODUCTNAME "Mnemorinne"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "2.0.0"

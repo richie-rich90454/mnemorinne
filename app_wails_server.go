@@ -1,6 +1,6 @@
 //go:build wails && server
 
-// Command lost-realms is the Wails v3 server-mode entry point. It embeds the
+// Command mnemorinne is the Wails v3 server-mode entry point. It embeds the
 // static dist and exposes the same /api/v1 endpoints as the standard server by
 // intercepting them in the Wails asset-server middleware.
 package main
@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/richie-rich90454/lost-realms/internal/app"
-	"github.com/richie-rich90454/lost-realms/internal/server"
+	"github.com/richie-rich90454/mnemorinne/internal/app"
+	"github.com/richie-rich90454/mnemorinne/internal/server"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -52,17 +52,17 @@ func allowedOrigins() []string {
 func main() {
 	api, err := server.New(server.Config{
 		StorePath:          envOr("LEADERBOARD_PATH", "./data/leaderboard.json"),
-		RepoURL:            envOr("REPO_URL", "https://github.com/richie-rich90454/lost-realms"),
+		RepoURL:            envOr("REPO_URL", "https://github.com/richie-rich90454/mnemorinne"),
 		AllowedOrigins:     allowedOrigins(),
 		RateLimitPerMinute: 120,
 	})
 	if err != nil {
-		log.Fatalf("Failed to start Lost Realms API: %v", err)
+		log.Fatalf("Failed to start Mnemorinne API: %v", err)
 	}
 	defer api.Close()
 
 	wailsApp := application.New(application.Options{
-		Name:        "Lost Realms: Wildsong",
+		Name:        "Mnemorinne: The World We Left Behind",
 		Description: "A living-world elemental flight adventure.",
 		Server: application.ServerOptions{
 			Host: envOr("WAILS_SERVER_HOST", "localhost"),

@@ -3,12 +3,12 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-	<title>Lost Realms: Wildsong</title>
-	<meta name="description" content="Lost Realms: Wildsong — a luminous flight fable across seven sleeping realms. Gather elemental motes, weave reactions, wake Realmhearts and race the deterministic Flow Trials. Free in your browser.">
-	<meta name="theme-color" content="#08131c">
+	<title>Mnemorinne: The World We Left Behind</title>
+	<meta name="description" content="Mnemorinne: The World We Left Behind — a free browser game where you gather elemental motes, weave reactions and wake the sleeping realms. Play instantly, no install.">
+	<meta name="theme-color" content="#28465C">
 	<meta name="color-scheme" content="dark">
-	<meta property="og:title" content="Lost Realms: Wildsong">
-	<meta property="og:description" content="A luminous flight fable across seven sleeping realms. Gather motes, weave reactions, wake the Wildsong.">
+	<meta property="og:title" content="Mnemorinne: The World We Left Behind">
+	<meta property="og:description" content="A world half-remembered awaits. Gather elemental motes, weave reactions, and wake what was left behind.">
 	<meta property="og:type" content="website">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<link rel="icon" href="favicon.ico" sizes="48x48">
@@ -19,7 +19,7 @@
 </head>
 <body data-mode="boot">
 	<div id="app" class="app">
-		<canvas id="game-canvas" aria-label="Lost Realms: Wildsong — live game world" tabindex="-1"></canvas>
+		<canvas id="game-canvas" aria-label="Mnemorinne: The World We Left Behind — live game world" tabindex="-1"></canvas>
 		<div class="vignette" aria-hidden="true"></div>
 		<div class="grain" aria-hidden="true"></div>
 		<div class="screen-fx" aria-hidden="true">
@@ -31,86 +31,94 @@
 			<div id="fx-restore" class="fx-restore"><div class="fx-restore-core"></div></div>
 		</div>
 
-		<!-- ================= TITLE ================= -->
-		<section id="title-screen" class="title-screen layer" aria-label="Title screen">
-			<header class="title-top">
-				<div class="brand-chip">
-					<span class="brand-sigil" id="brand-sigil" aria-hidden="true"></span>
-					<span data-i18n="title.eyebrow"></span>
-				</div>
-				<a class="gh-link" href="https://github.com/richie-rich90454/lost-realms" target="_blank" rel="noopener noreferrer" data-i18n-aria="title.star">
-					<span class="gh-star" id="gh-star" aria-hidden="true"></span>
-					<span data-i18n="title.star"></span>
-				</a>
-			</header>
+		<!-- ================= HEADER ================= -->
+		<header class="site-header" aria-label="Mnemorinne">
+			<h1 id="page-title">
+				<span class="brand-sigil" id="brand-sigil" aria-hidden="true"></span>
+				<span data-i18n="brand.title"></span>
+			</h1>
+			<p class="notice notice-play"><span data-i18n="title.noticePlay"></span> <a href="rules.html" data-i18n="title.rules"></a></p>
+			<p class="notice" data-i18n="title.credit"></p>
+			<p class="notice notice-links">
+				<span data-i18n="title.mainSite"></span>
+				<a href="https://www.richardsblogs.com" target="_blank" rel="noopener noreferrer">www.richardsblogs.com</a>
+				<span class="sep" aria-hidden="true">|</span>
+				<a class="gh-link" href="https://github.com/richie-rich90454/mnemorinne" target="_blank" rel="noopener noreferrer" data-i18n-aria="title.star"><span class="gh-star" id="gh-star" aria-hidden="true"></span><span data-i18n="title.star"></span></a>
+				<span class="sep" aria-hidden="true">|</span>
+				<span class="notice-version">v__APP_VERSION__</span>
+			</p>
+		</header>
 
-			<div class="title-main">
-				<p class="title-eyebrow" data-i18n="title.eyebrow"></p>
-				<h1 class="title-lockup">
-					<span class="title-name" data-i18n="title.name"></span>
-					<span class="title-script" data-i18n="title.sub"></span>
-				</h1>
+		<!-- ================= START MODAL ================= -->
+		<section id="title-screen" class="title-screen" aria-label="Title screen">
+			<div class="modal-content title-panel">
+				<h2 class="title-heading"><span data-i18n="title.welcome"></span> <span class="title-name" data-i18n="title.name"></span></h2>
+				<p class="title-sub" data-i18n="title.sub"></p>
 				<p class="title-tagline" data-i18n="title.tagline"></p>
+				<p class="title-rules-line"><span data-i18n="title.rulesLead"></span> <a href="rules.html" data-i18n="title.rules"></a></p>
+				<ul class="title-rules">
+					<li data-i18n="title.rule1"></li>
+					<li data-i18n="title.rule2"></li>
+					<li data-i18n="title.rule3"></li>
+					<li data-i18n="title.rule4"></li>
+				</ul>
+				<button id="btn-continue" class="btn btn-primary btn-begin" type="button">
+					<span class="btn-label" data-i18n="title.continue"></span>
+					<span class="btn-arrow" aria-hidden="true">→</span>
+				</button>
 				<nav class="title-menu" aria-label="Main menu">
-					<button id="btn-continue" class="btn btn-primary" type="button">
-						<span class="btn-label" data-i18n="title.continue"></span>
-						<span class="btn-arrow" aria-hidden="true">→</span>
-					</button>
-					<button id="btn-new" class="btn btn-quiet is-hidden" type="button">
-						<span class="btn-label" data-i18n="title.new"></span>
-					</button>
-					<div class="title-menu-row">
-						<button id="btn-trials" class="btn btn-ghost" type="button"><span data-i18n="title.trials"></span></button>
-						<button id="btn-showcase" class="btn btn-ghost" type="button"><span data-i18n="title.showcase"></span></button>
-					</div>
-					<div class="title-menu-row">
-						<button id="btn-atlas" class="btn btn-ghost" type="button"><span data-i18n="title.atlas"></span></button>
-						<button id="btn-settings" class="btn btn-ghost" type="button"><span data-i18n="title.settings"></span></button>
-						<button id="btn-photo" class="btn btn-ghost" type="button"><span data-i18n="title.photo"></span></button>
+					<div class="menu-grid">
+						<button id="btn-new" class="btn btn-menu is-hidden" type="button"><span data-i18n="title.new"></span></button>
+						<button id="btn-classic" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.classic"></span></button>
+						<button id="btn-rush" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.rush"></span></button>
+						<button id="btn-endless" class="btn btn-menu btn-mode" type="button"><span data-i18n="title.endless"></span></button>
+						<button id="btn-trials" class="btn btn-menu" type="button"><span data-i18n="title.trials"></span></button>
+						<button id="btn-showcase" class="btn btn-menu" type="button"><span data-i18n="title.showcase"></span></button>
+						<button id="btn-atlas" class="btn btn-menu" type="button"><span data-i18n="title.atlas"></span></button>
+						<button id="btn-settings" class="btn btn-menu" type="button"><span data-i18n="title.settings"></span></button>
+						<button id="btn-photo" class="btn btn-menu" type="button"><span data-i18n="title.photo"></span></button>
 					</div>
 				</nav>
 				<p class="title-hint" data-i18n="title.controls"></p>
-			</div>
-
-			<footer class="title-bottom">
 				<div class="constellation-wrap">
 					<span class="constellation-caption" data-i18n="title.constellation"></span>
 					<div id="constellation" class="constellation" role="group" aria-label="Seven sigils"></div>
 				</div>
-				<div class="title-meta">
-					<span data-i18n="title.starNote"></span>
-					<span class="dot">·</span>
-					<span>v__APP_VERSION__</span>
-				</div>
-			</footer>
+			</div>
 		</section>
 
-		<!-- ================= HUD ================= -->
-		<section id="hud" class="hud layer is-hidden" aria-label="Journey status">
-			<div class="hud-top">
-				<div class="hud-realm">
-					<span class="hud-caps" id="hud-realm-name"></span>
-					<p class="hud-objective" id="hud-objective"></p>
+		<!-- ================= HUD: CONTROLS + STATISTICS ================= -->
+		<aside id="hud" class="hud is-hidden" aria-label="Controls and statistics">
+			<div class="hud-head">
+				<h3 data-i18n="hud.controls"></h3>
+				<button id="hud-toggle" class="hud-toggle" type="button" aria-expanded="true" aria-controls="hud-body" aria-label="Toggle controls and statistics">
+					<span class="hud-toggle-glyph" aria-hidden="true">▾</span>
+				</button>
+			</div>
+			<div class="hud-body" id="hud-body">
+				<p class="hud-ctrl" id="hud-hint">
+					<span><span id="hud-hint-soar" data-i18n="hud.dragSteer"></span></span>
+					<span><kbd id="hud-hint-weave">E</kbd> <span data-i18n="hud.weave"></span></span>
+					<span><kbd>Esc</kbd> <span data-i18n="pause.title"></span></span>
+				</p>
+				<h3 data-i18n="hud.statistics"></h3>
+				<p class="hud-line"><span class="hud-k" data-i18n="hud.realm"></span> <strong id="hud-realm-name"></strong></p>
+				<p class="hud-objective" id="hud-objective"></p>
+				<div class="hud-row" id="hud-seals-row">
+					<span class="hud-k" data-i18n="hud.seals"></span>
+					<div class="hud-seals" id="hud-seals" aria-hidden="true"></div>
 				</div>
-				<div class="hud-seals" id="hud-seals" aria-hidden="true"></div>
-				<div class="hud-flow">
-					<span class="hud-caps" data-i18n="hud.flow"></span>
-					<strong id="hud-flow-value">0</strong>
+				<p class="hud-line"><span class="hud-k" data-i18n="hud.flow"></span> <strong id="hud-flow-value">0</strong></p>
+				<div class="hud-line hud-aura">
+					<div class="aura-chip" id="aura-chip">
+						<span class="aura-orb" id="aura-orb" aria-hidden="true"></span>
+						<span class="hud-k" data-i18n="hud.aura"></span>
+						<strong id="aura-name" data-i18n="aura.none"></strong>
+						<kbd id="aura-key">E</kbd>
+					</div>
 				</div>
 			</div>
-			<div class="hud-bottom">
-				<div class="aura-chip" id="aura-chip">
-					<span class="aura-orb" id="aura-orb" aria-hidden="true"></span>
-					<span class="aura-text"><span class="hud-caps" data-i18n="hud.aura"></span><strong id="aura-name" data-i18n="aura.none"></strong></span>
-					<kbd id="aura-key">E</kbd>
-				</div>
-				<div class="hud-hint" id="hud-hint">
-					<span id="hud-hint-soar">Space</span> <span data-i18n="ctrl.soar"></span>
-					<span class="dot">·</span>
-					<span id="hud-hint-weave">E</span> <span data-i18n="hud.weave"></span>
-				</div>
-			</div>
-		</section>
+		</aside>
 
 		<!-- ================= TRIAL HUD ================= -->
 		<section id="trial-hud" class="trial-hud layer is-hidden" aria-label="Flow Trial status">
@@ -129,15 +137,17 @@
 				</div>
 			</div>
 			<div class="th-bottom">
-				<div class="aura-chip" id="trial-aura-chip">
+				<div class="aura-chip th-aura" id="trial-aura-chip">
 					<span class="aura-orb" id="trial-aura-orb" aria-hidden="true"></span>
-					<span class="aura-text"><span class="hud-caps" data-i18n="hud.aura"></span><strong id="trial-aura-name" data-i18n="aura.none"></strong></span>
+					<span class="hud-k" data-i18n="hud.aura"></span>
+					<strong id="trial-aura-name" data-i18n="aura.none"></strong>
 				</div>
 				<div class="th-stats">
 					<span><span class="hud-caps" data-i18n="trial.motes"></span> <b id="trial-motes">0</b></span>
 					<span><span class="hud-caps" data-i18n="trial.reactions"></span> <b id="trial-reactions">0</b></span>
 				</div>
 			</div>
+			<p class="th-hint" data-i18n="hud.trialHint"></p>
 		</section>
 
 		<!-- ================= FLOATING LAYER ================= -->
@@ -165,17 +175,20 @@
 		<!-- ================= TOUCH ================= -->
 		<div id="touch-controls" class="touch-controls" aria-hidden="true">
 			<button id="touch-dive" class="touch-btn touch-dive" type="button">
-				<span class="touch-glyph" aria-hidden="true">↓</span><span data-i18n="touch.dive"></span>
+				<span class="touch-glyph" aria-hidden="true">↓</span><span class="touch-label" data-i18n="touch.dive"></span>
 			</button>
 			<button id="touch-weave" class="touch-btn touch-weave" type="button">
-				<span class="touch-glyph" aria-hidden="true">✦</span><span data-i18n="touch.weave"></span>
+				<span class="touch-glyph" aria-hidden="true">✦</span><span class="touch-label" data-i18n="touch.weave"></span>
 			</button>
 		</div>
 
 		<!-- ================= OVERLAYS ================= -->
+		<div id="overlay-dim" class="overlay-dim" aria-hidden="true"></div>
+
 		<div id="showcase-complete" class="overlay-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="sc-title">
 			<span class="oc-kicker" data-i18n="showcase.badge"></span>
 			<h2 id="sc-title" data-i18n="showcase.completeTitle"></h2>
+			<div class="oc-rule" aria-hidden="true"></div>
 			<p data-i18n="showcase.completeBody"></p>
 			<div class="oc-actions">
 				<button id="showcase-replay" class="btn btn-primary" type="button"><span data-i18n="showcase.replay"></span></button>
@@ -186,9 +199,34 @@
 		<div id="ending-overlay" class="overlay-card ending-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
 			<span class="oc-kicker" data-i18n="title.sub"></span>
 			<h2 id="end-title" data-i18n="banner.endingTitle"></h2>
+			<div class="oc-rule" aria-hidden="true"></div>
 			<p data-i18n="banner.endingBody"></p>
 			<div class="oc-actions">
 				<button id="ending-close" class="btn btn-primary" type="button"><span data-i18n="banner.endingClose"></span></button>
+			</div>
+		</div>
+
+		<div id="realm-complete" class="overlay-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="rc-title">
+			<span class="oc-kicker" data-i18n="realmComplete.kicker"></span>
+			<h2 id="rc-title"></h2>
+			<div class="oc-rule" aria-hidden="true"></div>
+			<p id="rc-body"></p>
+			<div class="oc-actions">
+				<button id="realm-next" class="btn btn-primary" type="button"><span data-i18n="realmComplete.next"></span></button>
+				<button id="realm-stay" class="btn btn-ghost" type="button"><span data-i18n="realmComplete.stay"></span></button>
+				<button id="realm-title" class="btn btn-ghost" type="button"><span data-i18n="realmComplete.title"></span></button>
+			</div>
+		</div>
+
+		<div id="arcade-complete" class="overlay-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="arcade-title">
+			<span class="oc-kicker" id="arcade-kicker"></span>
+			<h2 id="arcade-title"></h2>
+			<div class="oc-rule" aria-hidden="true"></div>
+			<p id="arcade-body"></p>
+			<div class="oc-actions">
+				<button id="arcade-next" class="btn btn-primary" type="button"><span data-i18n="arcade.next"></span></button>
+				<button id="arcade-replay" class="btn btn-ghost" type="button"><span data-i18n="arcade.replay"></span></button>
+				<button id="arcade-exit" class="btn btn-ghost" type="button"><span data-i18n="arcade.exit"></span></button>
 			</div>
 		</div>
 
@@ -205,7 +243,7 @@
 			<p data-i18n="boot.loading"></p>
 		</div>
 		<div id="boot-error" class="overlay-card is-hidden" role="alert">
-			<h2>Lost Realms</h2>
+			<h2>Mnemorinne</h2>
 			<p data-i18n="boot.failed"></p>
 		</div>
 		<div id="sr-status" class="sr-only" aria-live="polite"></div>

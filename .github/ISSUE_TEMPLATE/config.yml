@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: "Play Lost Realms: Wildsong"
-    url: https://richie-rich90454.github.io/lost-realms/
+  - name: "Play Mnemorinne: The World We Left Behind"
+    url: https://richie-rich90454.github.io/mnemorinne/
     about: Jump into the browser build and see the world for yourself.
   - name: Questions, ideas, and run sharing (Discussions)
-    url: https://github.com/richie-rich90454/lost-realms/discussions
+    url: https://github.com/richie-rich90454/mnemorinne/discussions
     about: Ask questions, share Flow Trial runs, and talk with other players and contributors.
   - name: Report a security vulnerability
-    url: https://github.com/richie-rich90454/lost-realms/security/advisories/new
+    url: https://github.com/richie-rich90454/mnemorinne/security/advisories/new
     about: Report vulnerabilities privately. Never open a public issue for a security problem.

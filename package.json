@@ -1,7 +1,7 @@
 {
-  "name": "lost-realms",
+  "name": "mnemorinne",
   "version": "2.0.0",
-  "description": "Lost Realms: Wildsong - a living-world elemental flight adventure.",
+  "description": "Mnemorinne: The World We Left Behind - a living-world elemental flight adventure.",
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "scripts": {
@@ -15,6 +15,7 @@
     "audio:build": "go run ./cmd/audioforge"
   },
   "keywords": [
+    "mnemorinne",
     "game",
     "indie-game",
     "go",
@@ -28,7 +29,9 @@
   "author": "richie-rich90454",
   "license": "Apache-2.0",
   "dependencies": {
-    "pixi.js": "^8.24.0"
+    "@tonejs/midi": "2.0.28",
+    "pixi.js": "^8.24.0",
+    "tone": "15.1.22"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

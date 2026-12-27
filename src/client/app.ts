@@ -34,6 +34,39 @@ interface TrialSession{
 	submitted?: boolean;
 }
 
+type ArcadeKind = "classic" | "rush" | "endless";
+
+interface ArcadeSession{
+	kind: ArcadeKind;
+	world: World;
+	level: number;
+	achieved: Set<string>;
+	bloomReached: boolean;
+	startedAt: number;
+	ended: boolean;
+	nextLevel: number | null;
+}
+
+interface RushLevel{
+	required: string[];
+	anyBloom?: boolean;
+}
+
+const CLASSIC_TARGETS = [1000, 3000, 5000, 10000] as const;
+const RUSH_LEVELS: readonly RushLevel[] = [
+	{required: ["Steamburst", "Wildfire"]},
+	{required: ["Frostburn", "Voltflow", "Stoneguard"]},
+	{required: [], anyBloom: true}
+];
+const ARCADE_START_X = REALMS[1].startX + 180;
+
+function formatDuration(seconds: number): string{
+	const total = Math.max(0, Math.round(seconds));
+	const m = Math.floor(total / 60);
+	const s = total % 60;
+	return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
 function clamp(v: number, lo: number, hi: number): number{
 	return Math.max(lo, Math.min(hi, v));
 }
@@ -77,6 +110,9 @@ export class App implements UiBridge{
 	private activeWorld!: World;
 
 	private trialSession: TrialSession | null = null;
+	private arcadeSession: ArcadeSession | null = null;
+	private pendingRealmNext: number | null = null;
+	private realmEnteredAt = 0;
 	private trialPrevY = 360;
 	private lobby: TrialLobbyData | null = null;
 	private online = false;
@@ -85,6 +121,9 @@ export class App implements UiBridge{
 	private acc = 0;
 	private lastNow = 0;
 	private booted = false;
+	// A weave pressed on a frame that runs zero 240 Hz steps (e.g. 360 Hz displays) is carried to
+	// the next frame that actually steps the world, instead of being dropped.
+	private pendingWeave = false;
 
 	private photo = false;
 	private overlayOpen = false;
@@ -101,6 +140,10 @@ export class App implements UiBridge{
 	private badWindows = 0;
 	private goodWindows = 0;
 	private lastTierChange = 0;
+	// Fastest sustained rAF cadence seen: ~16.7 ms at 60 Hz, ~8.3 ms at 120 Hz, ~4.2 ms at 240 Hz.
+	// The governor compares against this instead of fixed thresholds so 60 Hz devices can recover
+	// after a hitch and a 120 Hz display dropping to 60 fps is still detected.
+	private bestFrameMs = 16.7;
 
 	private fpsTime = 0;
 	private fpsFrames = 0;
@@ -150,6 +193,7 @@ export class App implements UiBridge{
 		const canvasEl = document.getElementById("game-canvas") as HTMLCanvasElement;
 		this.input.attachPointer(canvasEl);
 		this.ui.attach(this);
+		this.wireRunOverlays();
 		this.applyRuntimeSettings(false);
 
 		try{
@@ -166,7 +210,10 @@ export class App implements UiBridge{
 				background: 0x04090f,
 				preference: "webgl",
 				powerPreference: "high-performance",
-				hello: false
+				hello: false,
+				// We render once at the end of our own rAF callback, after simulation + scene updates,
+				// so there is no extra display-frame of latency from a second auto-started ticker.
+				autoStart: false
 			});
 		} catch (err){
 			console.error("Pixi init failed", err);
@@ -205,8 +252,7 @@ export class App implements UiBridge{
 		try{
 			await Promise.race([
 				Promise.all([
-					document.fonts.load('600 24px "EB Garamond"'),
-					document.fonts.load('italic 500 24px "EB Garamond"'),
+					document.fonts.load('500 16px "Noto Sans"'),
 					document.fonts.load('700 16px "Noto Sans"')
 				]),
 				new Promise(resolve => window.setTimeout(resolve, 1600))
@@ -220,10 +266,14 @@ export class App implements UiBridge{
 		window.addEventListener("resize", () => this.handleResize());
 		window.addEventListener("orientationchange", () => window.setTimeout(() => this.handleResize(), 200));
 		window.addEventListener("keydown", e => this.onGlobalKey(e));
-		window.addEventListener("beforeunload", () => this.persistNow());
-		window.addEventListener("pagehide", () => this.persistNow());
+		const persistWithPosition = (): void => {
+			this.savePlayerPosition();
+			this.persistNow();
+		};
+		window.addEventListener("beforeunload", persistWithPosition);
+		window.addEventListener("pagehide", persistWithPosition);
 		document.addEventListener("visibilitychange", () => {
-			if (document.hidden) this.persistNow();
+			if (document.hidden) persistWithPosition();
 		});
 
 		// Audio may only start after a user gesture. Unlock once, on any of these.
@@ -267,7 +317,7 @@ export class App implements UiBridge{
 				this.exitPhoto();
 				return;
 			}
-			if (this.mode === "story" || this.mode === "showcase" || this.mode === "trial"){
+			if (this.mode === "story" || this.mode === "showcase" || this.mode === "trial" || this.mode === "arcade"){
 				if (this.overlayOpen) return;
 				e.preventDefault();
 				this.ui.openPause();
@@ -360,14 +410,17 @@ export class App implements UiBridge{
 		const avgMs = (this.govTime / Math.max(1, this.govFrames)) * 1000;
 		this.govTime = 0;
 		this.govFrames = 0;
+		if (avgMs >= 2 && avgMs < this.bestFrameMs) this.bestFrameMs = avgMs;
 		const idx = QUALITY_TIERS.indexOf(this.tier);
-		if (avgMs > 23){
+		const badMs = Math.max(20, this.bestFrameMs * 1.7);
+		const goodMs = Math.max(13.5, this.bestFrameMs * 1.18);
+		if (avgMs > badMs){
 			this.goodWindows = 0;
 			this.badWindows++;
 			if (this.badWindows >= 2 && idx < QUALITY_TIERS.length - 1 && now - this.lastTierChange > 800){
 				this.setTier(QUALITY_TIERS[idx + 1]);
 			}
-		} else if (avgMs < 13.2){
+		} else if (avgMs < goodMs){
 			this.badWindows = 0;
 			this.goodWindows++;
 			if (this.goodWindows >= 12 && idx > 0 && now - this.lastTierChange > 14000){
@@ -429,9 +482,9 @@ export class App implements UiBridge{
 	}
 
 	private refreshAudioForRealm(): void{
-		if (this.mode === "story" || this.mode === "showcase"){
+		if (this.mode === "story" || this.mode === "showcase" || this.mode === "arcade"){
 			this.audio.setTrack(this.audioTrackForRealm());
-			this.audio.setProgress(this.activeWorld.realmProgress(this.activeWorld.currentRealm));
+			this.audio.setProgress(this.activeWorld.arcade ? 0.65 : this.activeWorld.realmProgress(this.activeWorld.currentRealm));
 		}
 	}
 
@@ -447,10 +500,263 @@ export class App implements UiBridge{
 		this.ui.showBanner(realmName(def.id), line, {restored: rt.restored && !def.hub});
 	}
 
+	// -----------------------------------------------------------------------
+	// Arcade modes (Classic / Reaction Rush / Endless) and realm progression
+	// -----------------------------------------------------------------------
+
+	private wireRunOverlays(): void{
+		const bind = (id: string, fn: () => void): void => {
+			document.getElementById(id)?.addEventListener("click", () => {
+				this.audio.sfx("ui");
+				fn();
+			});
+		};
+		bind("realm-next", () => {
+			const next = this.pendingRealmNext;
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+			if (next !== null) this.jumpToRealm(next);
+		});
+		bind("realm-stay", () => {
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+		});
+		bind("realm-title", () => {
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+			this.returnToTitle();
+		});
+		bind("arcade-next", () => {
+			const s = this.arcadeSession;
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+			if (s && s.nextLevel !== null) this.startArcade(s.kind, s.nextLevel);
+		});
+		bind("arcade-replay", () => {
+			const s = this.arcadeSession;
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+			if (s) this.startArcade(s.kind, s.level);
+		});
+		bind("arcade-exit", () => {
+			this.hideRunOverlays();
+			this.overlayOpen = false;
+			this.returnToTitle();
+		});
+	}
+
+	private hideRunOverlays(): void{
+		document.getElementById("realm-complete")?.classList.add("is-hidden");
+		document.getElementById("arcade-complete")?.classList.add("is-hidden");
+		document.body.classList.remove("overlay-on");
+	}
+
+	private jumpToRealm(runtimeIndex: number): void{
+		const world = this.activeWorld;
+		const rt = world?.realms[runtimeIndex];
+		if (!world || !rt) return;
+		const x = rt.def.startX + 180;
+		const y = 560;
+		world.placeAt(x, y);
+		this.save.player = {realm: rt.def.id, x: Math.round(x), y: Math.round(y)};
+		this.realmEnteredAt = performance.now();
+		this.persistNow();
+		this.showRealmBanner();
+		this.updateHudNow();
+	}
+
+	private showRealmComplete(runtimeIndex: number): void{
+		const world = this.activeWorld;
+		if (!world || world.arcade || world.showcase) return;
+		const rt = world.realms[runtimeIndex];
+		const nextRt = world.realms[runtimeIndex + 1];
+		if (!rt || !nextRt) return;
+		this.pendingRealmNext = runtimeIndex + 1;
+		const title = document.getElementById("rc-title");
+		const body = document.getElementById("rc-body");
+		if (title) title.textContent = t("realmComplete.titleLine", {realm: realmName(rt.def.id)});
+		if (body) body.textContent = world.allRestored()
+			? t("realmComplete.bodyFinal")
+			: t("realmComplete.body", {
+				time: formatDuration((performance.now() - this.realmEnteredAt) / 1000),
+				restored: world.restoredCount()
+			});
+		this.ui.setOverlay(null);
+		document.getElementById("realm-complete")?.classList.remove("is-hidden");
+		document.body.classList.add("overlay-on");
+		this.overlayOpen = true;
+		this.audio.sfx("finish");
+	}
+
+	private rushComplete(s: ArcadeSession): boolean{
+		const def = RUSH_LEVELS[Math.max(0, Math.min(RUSH_LEVELS.length - 1, s.level - 1))];
+		if (!def) return false;
+		if (def.anyBloom) return s.bloomReached;
+		return def.required.every(r => s.achieved.has(r));
+	}
+
+	private rushGoalsText(s: ArcadeSession): string{
+		const def = RUSH_LEVELS[Math.max(0, Math.min(RUSH_LEVELS.length - 1, s.level - 1))];
+		if (!def) return "";
+		if (def.anyBloom) return `${t("arcade.bloomGoal")} ${s.bloomReached ? "✓" : "…"}`;
+		return def.required.map(r => `${reactionName(r)} ${s.achieved.has(r) ? "✓" : "…"}`).join(" · ");
+	}
+
+	private arcadeHud(s: ArcadeSession): {
+		realmId: string; nameOverride: string; lineOverride: string; flow: number; aura: AuraId | null;
+		seals: {active: boolean}[];
+	}{
+		const world = s.world;
+		const realmId = world.realms[world.currentRealm]?.def.id ?? "hub";
+		const flow = world.player.flow;
+		if (s.kind === "classic"){
+			const target = CLASSIC_TARGETS[Math.max(0, Math.min(CLASSIC_TARGETS.length - 1, s.level - 1))];
+			return {
+				realmId, flow, aura: world.player.aura, seals: [],
+				nameOverride: t("arcade.classic.name", {level: s.level, total: CLASSIC_TARGETS.length}),
+				lineOverride: t("arcade.classic.line", {target, score: flow})
+			};
+		}
+		if (s.kind === "rush"){
+			const def = RUSH_LEVELS[Math.max(0, Math.min(RUSH_LEVELS.length - 1, s.level - 1))];
+			const seals = def.anyBloom ? [{active: s.bloomReached}] : def.required.map(r => ({active: s.achieved.has(r)}));
+			return {
+				realmId, flow, aura: world.player.aura, seals,
+				nameOverride: t("arcade.rush.name", {level: s.level, total: RUSH_LEVELS.length}),
+				lineOverride: t("arcade.rush.line", {goals: this.rushGoalsText(s)})
+			};
+		}
+		return {
+			realmId, flow, aura: world.player.aura, seals: [],
+			nameOverride: t("arcade.endless.name"),
+			lineOverride: t("arcade.endless.line", {score: flow, best: this.save.arcade.bestEndless})
+		};
+	}
+
+	private recordArcadeReaction(name: string): void{
+		const s = this.arcadeSession;
+		if (!s || s.ended) return;
+		const info = reactionInfo(name);
+		s.achieved.add(name);
+		if (info.type === "bloom" || name === "Flamebloom" || name === "Shockbloom" || name === "Wildgrowth" || name === "Surgebloom"){
+			s.bloomReached = true;
+		}
+		this.updateHudNow();
+	}
+
+	private checkArcadeProgress(): void{
+		const s = this.arcadeSession;
+		if (!s || s.ended) return;
+		const flow = s.world.player.flow;
+		if (s.kind === "classic"){
+			this.save.arcade.classicBest = Math.max(this.save.arcade.classicBest, flow);
+			const target = CLASSIC_TARGETS[Math.max(0, Math.min(CLASSIC_TARGETS.length - 1, s.level - 1))];
+			if (flow >= target) this.finishArcade(s);
+		} else if (s.kind === "rush"){
+			this.save.arcade.rushBest = Math.max(this.save.arcade.rushBest, flow);
+			if (this.rushComplete(s)) this.finishArcade(s);
+		} else {
+			this.save.arcade.bestEndless = Math.max(this.save.arcade.bestEndless, flow);
+		}
+	}
+
+	private finishArcade(s: ArcadeSession): void{
+		if (s.ended) return;
+		s.ended = true;
+		const total = s.kind === "classic" ? CLASSIC_TARGETS.length : RUSH_LEVELS.length;
+		const next = s.level < total ? s.level + 1 : null;
+		s.nextLevel = next;
+		if (s.kind === "classic"){
+			this.save.arcade.classicBest = Math.max(this.save.arcade.classicBest, s.world.player.flow);
+			if (next !== null) this.save.arcade.classicLevel = Math.max(this.save.arcade.classicLevel, next);
+		} else {
+			this.save.arcade.rushBest = Math.max(this.save.arcade.rushBest, s.world.player.flow);
+			if (next !== null) this.save.arcade.rushLevel = Math.max(this.save.arcade.rushLevel, next);
+		}
+		this.persistNow();
+		const modeName = s.kind === "classic" ? t("title.classic") : t("title.rush");
+		const reactionList = [...s.achieved];
+		const title = document.getElementById("arcade-title");
+		const kicker = document.getElementById("arcade-kicker");
+		const body = document.getElementById("arcade-body");
+		const nextBtn = document.getElementById("arcade-next");
+		if (kicker) kicker.textContent = t("arcade.kicker");
+		if (title) title.textContent = next !== null
+			? t("arcade.clearTitle", {mode: modeName})
+			: t("arcade.finalTitle", {mode: modeName});
+		if (body){
+			const stats = t("arcade.body", {
+				score: s.world.player.flow,
+				time: formatDuration((performance.now() - s.startedAt) / 1000),
+				reactions: reactionList.length
+			});
+			body.textContent = next !== null ? stats : `${t("arcade.allClear", {mode: modeName})} ${stats}`;
+		}
+		nextBtn?.classList.toggle("is-hidden", next === null);
+		this.ui.setOverlay(null);
+		document.getElementById("arcade-complete")?.classList.remove("is-hidden");
+		document.body.classList.add("overlay-on");
+		this.overlayOpen = true;
+		this.audio.sfx("finish");
+		this.renderer.fxFinish();
+	}
+
+	startArcade(kind: ArcadeKind, levelOverride?: number): void{
+		this.audio.unlock();
+		this.ui.closeAllModals();
+		this.ui.setOverlay(null);
+		this.hideRunOverlays();
+		this.overlayOpen = false;
+		if (this.photo) this.exitPhoto();
+		this.ui.setRestoring(false);
+		this.ui.hideEggPopup();
+		this.ui.setShowcasePrompt(null);
+		this.ui.showInscription(null);
+		this.trialSession = null;
+		const total = kind === "classic" ? CLASSIC_TARGETS.length : kind === "rush" ? RUSH_LEVELS.length : 1;
+		const savedLevel = kind === "classic" ? this.save.arcade.classicLevel : kind === "rush" ? this.save.arcade.rushLevel : 1;
+		const level = Math.max(1, Math.min(total, Math.round(levelOverride ?? savedLevel)));
+		// Arcade runs use a throwaway, fully restored snapshot so the arena is colourful and free
+		// of Stillness hazards, and so they can never disturb story restoration.
+		const snapshot = defaultWorldSnapshot();
+		for (const rt of Object.values(snapshot.realms)){
+			rt.restored = true;
+			rt.nodes = rt.nodes.map(() => true);
+		}
+		const world = new World(REALMS, snapshot, {x: ARCADE_START_X, y: 560, arcade: true});
+		this.arcadeSession = {
+			kind, world, level, achieved: new Set<string>(), bloomReached: false,
+			startedAt: performance.now(), ended: false, nextLevel: null
+		};
+		this.storyWorld = world;
+		this.activeWorld = world;
+		this.acc = 0;
+		this.pendingWeave = false;
+		this.trialSession = null;
+		this.showcaseStage = "";
+		this.lastInscription = "";
+		this.ui.setShowcasePrompt(null);
+		this.ui.hideBanner();
+		this.renderer.trailId = "songline";
+		this.renderer.setWorld(world);
+		this.mode = "arcade";
+		this.ui.setMode("arcade", true, false);
+		this.updateHudNow();
+		const hud = this.arcadeHud(this.arcadeSession);
+		this.lastBannerAt = -1e9;
+		this.ui.showBanner(hud.nameOverride, hud.lineOverride, {duration: 4200});
+		this.refreshAudioForRealm();
+		this.persistNow();
+	}
+
 	private goTitle(): void{
 		this.ui.closeAllModals();
 		this.ui.setOverlay(null);
+		this.hideRunOverlays();
 		this.overlayOpen = false;
+		this.arcadeSession = null;
+		this.pendingRealmNext = null;
+		this.pendingWeave = false;
 		this.ui.hideEggPopup();
 		if (this.photo) this.exitPhoto();
 		this.ui.setRestoring(false);
@@ -487,6 +793,10 @@ export class App implements UiBridge{
 		this.storyWorld = new World(REALMS, this.save.world, {x, y});
 		this.storyWorld.drainEvents();
 		this.activeWorld = this.storyWorld;
+		this.arcadeSession = null;
+		this.pendingRealmNext = null;
+		this.pendingWeave = false;
+		this.realmEnteredAt = performance.now();
 		this.acc = 0;
 		this.renderer.trailId = this.save.trail;
 		this.renderer.setWorld(this.storyWorld);
@@ -515,11 +825,16 @@ export class App implements UiBridge{
 		this.ui.toast(t("toast.newJourney"), {tone: "gold", icon: "sparkle"});
 	}
 
-	titleAction(action: "continue" | "new" | "trials" | "showcase" | "atlas" | "settings" | "photo"): void{
+	titleAction(action: "continue" | "new" | "classic" | "rush" | "endless" | "trials" | "showcase" | "atlas" | "settings" | "photo"): void{
 		this.audio.unlock();
 		switch (action){
 			case "continue":
 				this.startStoryAtSave();
+				break;
+			case "classic":
+			case "rush":
+			case "endless":
+				this.startArcade(action);
 				break;
 			case "new":
 				if (this.save.started){
@@ -665,7 +980,7 @@ export class App implements UiBridge{
 			const dataUrl = await this.app.renderer.extract.base64(this.app.stage);
 			const a = document.createElement("a");
 			a.href = dataUrl;
-			a.download = `lost-realms-wildsong-${Date.now()}.png`;
+			a.download = `mnemorinne-${Date.now()}.png`;
 			document.body.appendChild(a);
 			a.click();
 			a.remove();
@@ -702,6 +1017,7 @@ export class App implements UiBridge{
 		if (this.mode === "story" && this.activeWorld === this.storyWorld){
 			this.storyWorld.placeAt(tx, ty);
 			this.storyWorld.drainEvents();
+			this.realmEnteredAt = performance.now();
 			this.acc = 0;
 			this.persistNow();
 			this.refreshAudioForRealm();
@@ -723,7 +1039,7 @@ export class App implements UiBridge{
 	}
 
 	openPause(): void{
-		if (this.mode === "story" || this.mode === "showcase" || this.mode === "trial"){
+		if (this.mode === "story" || this.mode === "showcase" || this.mode === "trial" || this.mode === "arcade"){
 			this.ui.openPause();
 		}
 	}
@@ -733,6 +1049,7 @@ export class App implements UiBridge{
 	}
 
 	returnToTitle(): void{
+		if (this.mode === "story") this.savePlayerPosition();
 		if (this.photo) this.exitPhoto();
 		this.goTitle();
 	}
@@ -763,10 +1080,13 @@ export class App implements UiBridge{
 	private stepWorldMode(dt: number, active: boolean, sample: ReturnType<InputManager["sample"]>): number{
 		const {steps, alpha} = this.consumeSteps(active, dt);
 		const world = this.activeWorld;
+		if (sample.weave) this.pendingWeave = true;
+		const castOnFirst = this.pendingWeave;
+		if (steps > 0) this.pendingWeave = false;
 		for (let i = 0; i < steps; i++){
 			world.step(STEP, {
 				soar: sample.soar, dive: sample.dive, left: sample.left, right: sample.right,
-				weave: i === 0 && sample.weave
+				weave: i === 0 && castOnFirst, directY: sample.directY
 			});
 		}
 		const events = world.drainEvents();
@@ -786,6 +1106,7 @@ export class App implements UiBridge{
 			case "reaction": {
 				const rule = ev.rule;
 				const info = reactionInfo(rule.name);
+				if (world.arcade) this.recordArcadeReaction(rule.name);
 				const bonusText = rule.multiplier !== undefined ? `×${rule.multiplier}` : `+${rule.bonus}`;
 				let isNew = false;
 				if (!world.showcase){
@@ -882,6 +1203,7 @@ export class App implements UiBridge{
 					const nextRt = world.realms[ev.realmRuntime + 1];
 					if (nextRt){
 						this.ui.toast(t("toast.nextUnlocked", {realm: realmName(nextRt.def.id)}), {tone: "gold", icon: "sparkle"});
+						this.showRealmComplete(ev.realmRuntime);
 					}
 					const allDone = world.allRestored();
 					this.updateRadiant();
@@ -900,6 +1222,12 @@ export class App implements UiBridge{
 			}
 			case "realmEnter": {
 				if (world.showcase) break;
+				if (world.arcade){
+					this.refreshAudioForRealm();
+					this.updateHudNow();
+					break;
+				}
+				this.realmEnteredAt = performance.now();
 				this.refreshAudioForRealm();
 				this.showRealmBanner();
 				this.savePlayerPosition();
@@ -990,6 +1318,10 @@ export class App implements UiBridge{
 	// -----------------------------------------------------------------------
 
 	private updateHudNow(): void{
+		if (this.mode === "arcade" && this.arcadeSession){
+			this.ui.setHud(this.arcadeHud(this.arcadeSession));
+			return;
+		}
 		if (this.mode === "story" || this.mode === "showcase"){
 			const world = this.activeWorld;
 			if (!world) return;
@@ -1374,8 +1706,11 @@ export class App implements UiBridge{
 
 		const modalOpen = this.ui.hasModal;
 		const simPaused = modalOpen || this.overlayOpen || this.photo || document.hidden;
-		const inPlayMode = this.mode === "story" || this.mode === "showcase" || this.mode === "trial";
+		const inPlayMode = this.mode === "story" || this.mode === "showcase" || this.mode === "trial" || this.mode === "arcade";
 		this.input.enabled = inPlayMode && !simPaused;
+		// Story/showcase/arcade: drag or hold the cursor/finger to fly the collector directly. Flow
+		// Trials keep the deterministic single-bit hold-to-soar control used by the Go verifier.
+		this.input.directSteer = this.mode === "story" || this.mode === "showcase" || this.mode === "arcade";
 		const sample = this.input.sample();
 
 		const opts: RenderOpts = {
@@ -1414,8 +1749,8 @@ export class App implements UiBridge{
 		let alpha = 1;
 		if (this.mode === "title"){
 			const active = !modalOpen && !document.hidden;
-			alpha = this.stepWorldMode(dtClamped, active, {soar: false, dive: false, left: false, right: false, weave: false});
-		} else if (this.mode === "story" || this.mode === "showcase"){
+			alpha = this.stepWorldMode(dtClamped, active, {soar: false, dive: false, left: false, right: false, weave: false, directY: null});
+		} else if (this.mode === "story" || this.mode === "showcase" || this.mode === "arcade"){
 			alpha = this.stepWorldMode(dtClamped, !simPaused, sample);
 			this.afterWorldFrame(vis, simPaused);
 		} else if (this.mode === "trial"){
@@ -1433,11 +1768,16 @@ export class App implements UiBridge{
 			this.renderer.root.visible = true;
 			this.renderer.render(this.activeWorld, alpha, vis, opts);
 		}
+		// Draw immediately after the scene updates, once per requestAnimationFrame.
+		this.app.render();
 	}
 
 	private afterWorldFrame(vis: number, paused: boolean): void{
 		const world = this.activeWorld;
 		if (!world) return;
+
+		// Arcade win conditions are evaluated after every stepped frame.
+		if (this.mode === "arcade" && !paused) this.checkArcadeProgress();
 
 		// HUD refresh (~10 Hz)
 		this.hudAcc += vis;
@@ -1450,7 +1790,7 @@ export class App implements UiBridge{
 		this.audioAcc += vis;
 		if (this.audioAcc >= 0.2){
 			this.audioAcc = 0;
-			this.audio.setProgress(world.realmProgress(world.currentRealm));
+			this.audio.setProgress(world.arcade ? 0.65 : world.realmProgress(world.currentRealm));
 		}
 
 		// Showcase prompt

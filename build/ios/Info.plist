@@ -2,18 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<key>CADisableMinimumFrameDurationOnPhone</key>
+		<true/>
 		<key>CFBundleDisplayName</key>
-		<string>Lost Realms</string>
+		<string>Mnemorinne</string>
 		<key>CFBundleExecutable</key>
-		<string>lost-realms</string>
+		<string>mnemorinne</string>
 		<key>CFBundleGetInfoString</key>
 		<string>Built with Go, Wails v3, TypeScript and PixiJS.</string>
 		<key>CFBundleIdentifier</key>
-		<string>com.richardsblogs.lostrealms</string>
-		<key>CADisableMinimumFrameDurationOnPhone</key>
-		<true/>
+		<string>com.richardsblogs.mnemorinne</string>
 		<key>CFBundleName</key>
-		<string>Lost Realms</string>
+		<string>Mnemorinne</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -28,8 +28,6 @@
 		<dict>
 			<key>NSAllowsArbitraryLoads</key>
 			<false/>
-			<key>NSAllowsLocalNetworking</key>
-			<true/>
 		</dict>
 		<key>NSHumanReadableCopyright</key>
 		<string>(c) 2026, Richard&#39;s Blogs</string>

@@ -8,9 +8,9 @@ test("title and journey flow work without console errors", async ({ page }) => {
 	});
 
 	await page.goto("/");
-	await expect(page).toHaveTitle(/Lost Realms: Wildsong/);
+	await expect(page).toHaveTitle(/Mnemorinne: The World We Left Behind/);
 	await expect(page.locator("#title-screen")).toBeVisible();
-	await expect(page.locator(".title-name")).toContainText("Lost Realms");
+	await expect(page.locator(".title-name")).toContainText("Mnemorinne");
 
 	await page.locator("#btn-continue").click();
 	await expect(page.locator("body")).toHaveAttribute("data-mode", "story");
@@ -32,17 +32,18 @@ test("daily Flow Trial is verified by the Go server and lands on the leaderboard
 	const errors: string[] = [];
 	page.on("pageerror", (err) => errors.push(err.message));
 
+	const playerName = `E2E-${Date.now().toString(36).slice(-6)}`;
 	await page.goto("/");
 	await page.locator("#btn-trials").click();
 	await expect(page.locator("#modal-panel")).toBeVisible();
-	await page.locator("#trial-name").fill("E2E Tester");
+	await page.locator("#trial-name").fill(playerName);
 
 	const daily = await (await request.get("/api/v1/daily")).json();
 	await page.locator('[data-action="trial-start-daily"]').click();
 	await expect(page.locator("body")).toHaveAttribute("data-mode", "trial");
 
 	const score = await page.evaluate(() => {
-		const app = (window as unknown as { __lostRealms: { app: { trialSession: { sim: { done: boolean; step(soar: boolean): void; snapshot(): { score: number; inputs: string } } } } } }).__lostRealms.app;
+		const app = (window as unknown as { __mnemorinne: { app: { trialSession: { sim: { done: boolean; step(soar: boolean): void; snapshot(): { score: number; inputs: string } } } } } }).__mnemorinne.app;
 		const sim = app.trialSession.sim;
 		let tick = 0;
 		while (!sim.done) {
@@ -57,13 +58,13 @@ test("daily Flow Trial is verified by the Go server and lands on the leaderboard
 	await expect(page.locator("#modal-panel .submit-status")).toHaveClass(/is-ok/);
 
 	const board = await (await request.get(`/api/v1/leaderboard?trialId=${encodeURIComponent(daily.trialId)}`)).json();
-	const entry = board.entries.find((e: { name: string; score: number }) => e.name === "E2E Tester");
+	const entry = board.entries.find((e: { name: string; score: number }) => e.name === playerName);
 	expect(entry).toBeTruthy();
 	expect(entry.score).toBe(score);
 
-	const share = await request.get(`/share/result?name=E2E%20Tester&score=${score}&trial=${encodeURIComponent(daily.trialId)}`);
+	const share = await request.get(`/share/result?name=${encodeURIComponent(playerName)}&score=${score}&trial=${encodeURIComponent(daily.trialId)}`);
 	expect(share.status()).toBe(200);
-	expect(await share.text()).toContain("Lost Realms: Wildsong");
+	expect(await share.text()).toContain("Mnemorinne: The World We Left Behind");
 	expect(errors).toEqual([]);
 });
 

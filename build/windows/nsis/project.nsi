@@ -21,7 +21,7 @@ Unicode true
 ####
 ## !define INFO_PROJECTNAME    "my-project" # Default "WailsDemo"
 ## !define INFO_COMPANYNAME    "My Company" # Default "Richards Blogs"
-## !define INFO_PRODUCTNAME    "My Product Name" # Default "Lost Realms"
+## !define INFO_PRODUCTNAME    "My Product Name" # Default "Mnemorinne"
 ## !define INFO_PRODUCTVERSION "1.0.0"     # Default "2.0.0"
 ## !define INFO_COPYRIGHT      "(c) Now, My Company" # Default "© 2026, My Company"
 ###

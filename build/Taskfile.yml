@@ -82,7 +82,7 @@ tasks:
     env:
       CGO_ENABLED: "0"
     cmds:
-      - go build -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/lostrealms-server{{exeExt}}" .
+      - go build -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.BIN_DIR}}/mnemorinne-server{{exeExt}}" .
 
   build:docker:
     summary: Builds a minimal Docker image for the Wails server-mode binary

@@ -1,6 +1,6 @@
 //go:build wails && !server
 
-// Command lost-realms is the Wails v3 desktop/mobile entry point.
+// Command mnemorinne is the Wails v3 desktop/mobile entry point.
 // The default `go build .` target (main.go) remains the standard pure-Go server;
 // this entry is selected by the Wails Taskfiles through the `wails` build tag.
 package main
@@ -8,7 +8,7 @@ package main
 import (
 	"log"
 
-	"github.com/richie-rich90454/lost-realms/internal/app"
+	"github.com/richie-rich90454/mnemorinne/internal/app"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -18,7 +18,7 @@ func main() {
 	native := app.NewNativeService(version)
 
 	wailsApp := application.New(application.Options{
-		Name:        "Lost Realms: Wildsong",
+		Name:        "Mnemorinne: The World We Left Behind",
 		Description: "A living-world elemental flight adventure.",
 		Services: []application.Service{
 			application.NewService(native),
@@ -45,7 +45,7 @@ func main() {
 	})
 
 	wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Lost Realms: Wildsong",
+		Title:            "Mnemorinne: The World We Left Behind",
 		Width:            1440,
 		Height:           900,
 		MinWidth:         960,

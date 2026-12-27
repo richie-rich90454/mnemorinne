@@ -45,6 +45,8 @@ export interface WorldInput{
 	left: boolean;
 	right: boolean;
 	weave: boolean;
+	/** Pointer/touch steering target in world Y (story/showcase only). */
+	directY?: number | null;
 }
 
 export interface PlayerState{
@@ -128,18 +130,22 @@ export type WorldEvent =
 
 export interface WorldOptions{
 	showcase?: boolean;
+	/** Arcade arena mode: no seals/eggs/restoration, all realms open, wraps at the world's end. */
+	arcade?: boolean;
 	x?: number;
 	y?: number;
 }
 
-const COLLECT_RADIUS = 44;
-const WEAVE_COLLECT_X = 46;
-const WEAVE_COLLECT_Y = 50;
+const COLLECT_RADIUS = 54;
+const WEAVE_COLLECT_X = 54;
+const WEAVE_COLLECT_Y = 58;
 
 export class World{
 	readonly realms: RuntimeRealm[];
 	readonly state: WorldSnapshot;
 	readonly showcase: boolean;
+	readonly arcade: boolean;
+	private arcadeStartX = 0;
 	readonly worldWidth: number;
 	readonly baseSpeed: number;
 	player: PlayerState;
@@ -167,6 +173,7 @@ export class World{
 
 	constructor(realms: readonly RealmDef[], state: WorldSnapshot, opts: WorldOptions = {}){
 		this.showcase = !!opts.showcase;
+		this.arcade = !!opts.arcade;
 		this.state = state;
 		this.realms = realms.map(def => {
 			const saved = state.realms[def.id] ?? {nodes: def.nodes.map(() => false), restored: false};
@@ -185,8 +192,9 @@ export class World{
 			return rt;
 		});
 		this.worldWidth = this.realms[this.realms.length - 1].def.endX;
-		this.baseSpeed = this.showcase ? SHOWCASE_BASE_SPEED : STORY_BASE_SPEED;
+		this.baseSpeed = this.showcase ? SHOWCASE_BASE_SPEED : this.arcade ? STORY_BASE_SPEED * 1.12 : STORY_BASE_SPEED;
 		const startX = opts.x ?? (this.showcase ? 200 : 420);
+		if (this.arcade) this.arcadeStartX = startX;
 		const startY = opts.y ?? 540;
 		this.player = {
 			x: startX, y: startY, prevX: startX, prevY: startY, vx: this.baseSpeed, vy: 0,
@@ -217,7 +225,7 @@ export class World{
 	}
 
 	realmUnlocked(rt: RuntimeRealm): boolean{
-		if (this.showcase || rt.def.hub || rt.def.index <= 1) return true;
+		if (this.showcase || this.arcade || rt.def.hub || rt.def.index <= 1) return true;
 		return this.realms[rt.def.index - 1].restored;
 	}
 
@@ -350,18 +358,28 @@ export class World{
 			return;
 		}
 
-		// Forward/back speed trim and springy auto-forward
+		// Forward/back speed trim: immediate, readable response instead of a slow drift.
 		const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-		p.speedMul += (1 + dir * 0.34 - p.speedMul) * Math.min(1, dt * 4.5);
+		p.speedMul += (1 + dir * 0.38 - p.speedMul) * Math.min(1, dt * 8.5);
 		const target = this.baseSpeed * p.speedMul;
-		p.vx += (target - p.vx) * Math.min(1, dt * 3.2);
+		p.vx += (target - p.vx) * Math.min(1, dt * 7.5);
 
-		// Vertical flight: hold to soar, release to glide (a gentle sink), optional dive.
-		const lift = (input.soar ? -1150 : 120) + (input.dive ? 1750 : 0);
-		p.vy += lift * dt;
-		p.vy *= Math.exp(-0.75 * dt);
-		if (p.vy < -560) p.vy = -560;
-		else if (p.vy > 640) p.vy = 640;
+		// Collector flight, rebuilt for a tighter, more direct feel:
+		// - pointer/touch steering chases the finger/cursor Y with a fast, overshoot-free spring;
+		// - keyboard/gamepad soar and dive respond in ~0.2s with a gentle hover when neutral;
+		// - no more long floaty glide after releasing the key.
+		const directY = input.directY;
+		if (directY !== null && directY !== undefined){
+			const targetY = Math.max(Y_MIN, Math.min(Y_MAX, directY));
+			const desiredVy = Math.max(-920, Math.min(920, (targetY - p.y) * 13));
+			p.vy += (desiredVy - p.vy) * Math.min(1, dt * 24);
+		} else {
+			const ay = input.dive ? 3300 : input.soar ? -2900 : 320;
+			p.vy += ay * dt;
+			p.vy *= Math.exp(-3.8 * dt);
+			if (p.vy < -780) p.vy = -780;
+			else if (p.vy > 840) p.vy = 840;
+		}
 		p.y += p.vy * dt;
 		if (p.y < Y_MIN){
 			p.y = Y_MIN;
@@ -378,7 +396,15 @@ export class World{
 		if (input.weave) this.castWeave();
 
 		const maxX = this.worldWidth - 90;
-		if (p.x > maxX){
+		if (this.arcade && p.x > this.worldWidth - 150){
+			// Arcade arena: loop back to the start so Endless really never ends and Classic/Rush can
+			// keep collecting across the whole world.
+			p.x = this.arcadeStartX;
+			p.prevX = this.arcadeStartX;
+			p.vx = this.baseSpeed * 0.85;
+			p.boostVx = 0;
+			this.projectiles = [];
+		} else if (p.x > maxX){
 			p.x = maxX;
 			if (p.vx > 0) p.vx = 0;
 			p.boostVx = 0;
@@ -527,8 +553,10 @@ export class World{
 				break;
 		}
 		this.emit({type: "reaction", rule, x, y});
-		this.activateReactionNodes(rule.name);
-		if (rule.name === "Lifeburst") this.tryOpenVine();
+		if (!this.arcade){
+			this.activateReactionNodes(rule.name);
+			if (rule.name === "Lifeburst") this.tryOpenVine();
+		}
 	}
 
 	private activateReactionNodes(name: string): void{
@@ -548,7 +576,7 @@ export class World{
 	}
 
 	private tryOpenVine(): void{
-		if (this.showcase || this.state.eggs.firstSparkVine) return;
+		if (this.showcase || this.arcade || this.state.eggs.firstSparkVine) return;
 		const p = this.player;
 		for (let ri = 0; ri < this.realms.length; ri++){
 			const spot = this.realms[ri].def.eggs.firstSpark;
@@ -691,6 +719,7 @@ export class World{
 	}
 
 	private stepContacts(): void{
+		if (this.arcade) return;
 		const p = this.player;
 		const pr2 = (PLAYER_RADIUS + 44) * (PLAYER_RADIUS + 44);
 		for (let ri = 0; ri < this.realms.length; ri++){
@@ -789,6 +818,7 @@ export class World{
 
 	/** Finds the homing target for a weave projectile, returning its x (or null). */
 	private findWeaveTarget(pr: Projectile): number | null{
+		if (this.arcade) return null;
 		let bestScore = Infinity;
 		let found = false;
 		const consider = (x: number, y: number, priority: number): void => {
@@ -837,6 +867,20 @@ export class World{
 
 	private collideProjectile(pr: Projectile): boolean{
 		const hitBox = (x: number, y: number): boolean => Math.abs(pr.x - x) <= WEAVE_COLLECT_X && Math.abs(pr.y - y) <= WEAVE_COLLECT_Y;
+		if (this.arcade){
+			// Arcade weave: fly through motes and collect them at range; no shrines or eggs.
+			for (const rt of this.realms){
+				if (pr.x < rt.def.startX - 420 || pr.x > rt.def.endX + 120) continue;
+				for (const m of rt.motes){
+					if (!m.active || !hitBox(m.x, m.y)) continue;
+					m.active = false;
+					m.respawnAt = this.time + 16;
+					this.onCollect(m.element, m.x, m.y);
+					return true;
+				}
+			}
+			return false;
+		}
 		for (let ri = 0; ri < this.realms.length; ri++){
 			const rt = this.realms[ri];
 			if (pr.x < rt.def.startX - 420 || pr.x > rt.def.endX + 120) continue;

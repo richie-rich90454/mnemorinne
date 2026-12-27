@@ -3,7 +3,7 @@
 <plist version="1.0">
 	<dict>
 		<key>CFBundleExecutable</key>
-		<string>lost-realms</string>
+		<string>mnemorinne</string>
 		<key>CFBundleGetInfoString</key>
 		<string>Built with Go, Wails v3, TypeScript and PixiJS.</string>
 		<key>CFBundleIconFile</key>
@@ -11,9 +11,9 @@
 		<key>CFBundleIconName</key>
 		<string>appicon</string>
 		<key>CFBundleIdentifier</key>
-		<string>com.richardsblogs.lostrealms</string>
+		<string>com.richardsblogs.mnemorinne</string>
 		<key>CFBundleName</key>
-		<string>Lost Realms</string>
+		<string>Mnemorinne</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>

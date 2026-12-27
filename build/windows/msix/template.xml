@@ -8,27 +8,27 @@
         AllowPromptForPassword="false">
     </Settings>
     <Installer
-        Path="wailsdemo.exe"
+        Path="mnemorinne.exe"
         Arguments=""
-        InstallLocation="C:\Program Files\Richards Blogs\Lost Realms">
+        InstallLocation="C:\Program Files\Richards Blogs\Mnemorinne">
     </Installer>
     <PackageInformation
-        PackageName="Lost Realms"
-        PackageDisplayName="Lost Realms"
+        PackageName="Mnemorinne"
+        PackageDisplayName="Mnemorinne"
         PublisherName="CN=Richards Blogs"
         PublisherDisplayName="Richards Blogs"
         Version="2.0.0.0"
-        PackageDescription="Lost Realms Wildsong">
+        PackageDescription="Mnemorinne: The World We Left Behind">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.richardsblogs.lostrealms"
-                Description="Lost Realms Wildsong"
-                DisplayName="Lost Realms"
-                ExecutableName="wailsdemo.exe"
+                Id="com.richardsblogs.mnemorinne"
+                Description="Mnemorinne: The World We Left Behind"
+                DisplayName="Mnemorinne"
+                ExecutableName="mnemorinne.exe"
                 EntryPoint="Windows.FullTrustApplication">
                 
             </Application>
@@ -41,13 +41,13 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>Lost Realms</DisplayName>
+            <DisplayName>Mnemorinne</DisplayName>
             <PublisherDisplayName>Richards Blogs</PublisherDisplayName>
-            <Description>Lost Realms Wildsong</Description>
+            <Description>Mnemorinne: The World We Left Behind</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
-    <SaveLocation PackagePath="wailsdemo.msix" />
+    <SaveLocation PackagePath="mnemorinne.msix" />
     <PackageIntegrity>
         <CertificatePath></CertificatePath>
     </PackageIntegrity>

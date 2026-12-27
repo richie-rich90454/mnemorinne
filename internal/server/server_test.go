@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richie-rich90454/lost-realms/internal/gamecore"
-	"github.com/richie-rich90454/lost-realms/internal/store"
+	"github.com/richie-rich90454/mnemorinne/internal/gamecore"
+	"github.com/richie-rich90454/mnemorinne/internal/store"
 )
 
 type testEnv struct {
@@ -302,9 +302,13 @@ func TestSubmitLeaderboardReplayRoundtrip(t *testing.T) {
 	}
 	id := resp.Entry.ID
 
-	// Second player with a different score.
+	// Second player with a different score (pick a salt that does not tie the first run).
 	inputs2 := patternInputs(0xC3)
 	expected2 := gamecore.SimulateTrial(seed, inputs2)
+	for salt := byte(0xC4); salt < 0xFF && expected2.Score == expected.Score; salt++ {
+		inputs2 = patternInputs(salt)
+		expected2 = gamecore.SimulateTrial(seed, inputs2)
+	}
 	rec = env.postScore(trialID, "Orion", inputs2, nil, nil)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("second submit status = %d body=%q", rec.Code, rec.Body.String())
@@ -1019,7 +1023,7 @@ func TestSharePageAndCard(t *testing.T) {
 	cardBody := cardRec.Body.String()
 	for _, want := range []string{
 		`<svg xmlns="http://www.w3.org/2000/svg"`,
-		"Lost Realms: Wildsong",
+		"Mnemorinne: The World We Left Behind",
 		">4321</text>",
 		"Nova &amp; &lt;Co&gt;",
 		DefaultRepoURL,
@@ -1051,7 +1055,7 @@ func TestSharePageAndCard(t *testing.T) {
 		t.Fatalf("default card status = %d", cardRec.Code)
 	}
 	cardDefault := cardRec.Body.String()
-	for _, want := range []string{"Wanderer", ">0</text>", "wildsong", "Wildsong"} {
+	for _, want := range []string{"Wanderer", ">0</text>", "mnemorinne", "Heartroot"} {
 		if !strings.Contains(cardDefault, want) {
 			t.Errorf("default card missing %q", want)
 		}
@@ -1079,10 +1083,10 @@ func TestSharePageAndCard(t *testing.T) {
 			t.Error("share missing nosniff")
 		}
 		page := rec.Body.String()
-		if !strings.Contains(page, "<title>Lost Realms: Wildsong</title>") {
+		if !strings.Contains(page, "<title>Mnemorinne: The World We Left Behind</title>") {
 			t.Error("share page missing title")
 		}
-		if got := metaContent(t, page, "property", "og:title"); got != "Lost Realms: Wildsong" {
+		if got := metaContent(t, page, "property", "og:title"); got != "Mnemorinne: The World We Left Behind" {
 			t.Errorf("og:title = %q", got)
 		}
 		desc := metaContent(t, page, "property", "og:description")
@@ -1113,7 +1117,7 @@ func TestSharePageAndCard(t *testing.T) {
 		if got := metaContent(t, page, "name", "twitter:image"); got != ogImage {
 			t.Errorf("twitter:image = %q, want %q", got, ogImage)
 		}
-		if got := metaContent(t, page, "name", "twitter:title"); got != "Lost Realms: Wildsong" {
+		if got := metaContent(t, page, "name", "twitter:title"); got != "Mnemorinne: The World We Left Behind" {
 			t.Errorf("twitter:title = %q", got)
 		}
 
@@ -1124,7 +1128,7 @@ func TestSharePageAndCard(t *testing.T) {
 		if !strings.Contains(page, inlineSvg) {
 			t.Error("share page does not inline the SVG card")
 		}
-		if !strings.Contains(page, `<a class="play" href="/">Play Lost Realms: Wildsong</a>`) {
+		if !strings.Contains(page, `<a class="play" href="/">Play Mnemorinne: The World We Left Behind</a>`) {
 			t.Error("share page missing play link")
 		}
 		if !strings.Contains(page, `href="`+DefaultRepoURL+`"`) {

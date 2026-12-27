@@ -155,12 +155,12 @@ jobs:
       - name: Build standard server
         env:
           CGO_ENABLED: "0"
-        run: go build -trimpath -o bin/lostrealms-server .
+        run: go build -trimpath -o bin/mnemorinne-server .
 
       - name: Build Wails server mode
         env:
           CGO_ENABLED: "0"
-        run: go build -tags "wails,server,production" -trimpath -o bin/lostrealms-wails-server .
+        run: go build -tags "wails,server,production" -trimpath -o bin/mnemorinne-wails-server .
 
       - name: Smoke test server binaries
         run: |
@@ -186,5 +186,73 @@ jobs:
               exit 1
             fi
           }
-          smoke standard ./bin/lostrealms-server 6123
-          smoke wails-server ./bin/lostrealms-wails-server 6124
+          smoke standard ./bin/mnemorinne-server 6123
+          smoke wails-server ./bin/mnemorinne-wails-server 6124
+
+  android:
+    name: Android debug build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Setup Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Wails CLI
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Android SDK
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$(ls "$sdk"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true)"
+          fi
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          if [ ! -d "$sdk/platforms/android-36" ] || [ ! -d "$sdk/build-tools/36.0.0" ]; then
+            "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+          fi
+          if [ -z "${ANDROID_NDK_HOME:-}" ] || [ ! -d "${ANDROID_NDK_HOME:-}" ]; then
+            ndk="$(ls -d "$sdk"/ndk/* 2>/dev/null | sort -V | tail -1 || true)"
+            if [ -z "$ndk" ]; then
+              "$sdkmanager" --install "ndk;29.0.13846066"
+              ndk="$sdk/ndk/29.0.13846066"
+            fi
+            echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+
+      - name: Build Android debug APK
+        run: |
+          wails3 task android:build
+          wails3 task android:assemble:apk
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: android-debug-apk
+          path: bin/mnemorinne.apk
+          if-no-files-found: error
+          retention-days: 7

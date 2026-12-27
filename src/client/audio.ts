@@ -1,4 +1,9 @@
 import type {Settings} from "../core/save";
+import {MidiBgm} from "./bgm";
+
+// The original Hackathon Game MIDI soundtrack is the game's background music again. The rendered
+// OGG stem pipeline remains in the repo for tooling/tests, but runtime music is the MIDI loop.
+const USE_RENDERED_STEMS = false;
 
 export type TrackName = "title" | "hub" | "verdant" | "emberfall" | "tidewreck" | "stormpeak" | "frostvault" | "stonewake" | "skyreach" | "legacy" | "trial";
 
@@ -372,6 +377,7 @@ export class AudioEngine{
 	private trackToken = 0;
 	private phrase = 0;
 	private noiseBuf: AudioBuffer | null = null;
+	private readonly bgm = new MidiBgm();
 
 	constructor(){
 		document.addEventListener("visibilitychange", () => {
@@ -399,6 +405,7 @@ export class AudioEngine{
 			this.unlocked = true;
 			this.applyVolumes(true);
 			void this.ctx.resume().catch(() => undefined);
+			void this.bgm.start();
 			void this.loadManifest();
 			if (this.desiredTrack) {
 				const t = this.desiredTrack;
@@ -416,6 +423,8 @@ export class AudioEngine{
 	}
 
 	private applyVolumes(instant: boolean): void{
+		const musicFactor = this.hidden ? 0 : this.volumes.master * this.volumes.music * (this.duck > 0 ? 0.32 : 1);
+		this.bgm.setGain(musicFactor);
 		if (!this.ctx || !this.unlocked) return;
 		const now = this.ctx.currentTime;
 		const set = (p: AudioParam, v: number): void => {
@@ -496,6 +505,12 @@ export class AudioEngine{
 	}
 
 	setTrack(track: TrackName): void{
+		this.desiredTrack = track;
+		if (!USE_RENDERED_STEMS){
+			// Single original MIDI soundtrack for title, story, showcase and Flow Trials.
+			this.applyMix();
+			return;
+		}
 		if (this.current && this.current.track === track){
 			this.applyMix();
 			return;

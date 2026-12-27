@@ -8,9 +8,9 @@
 			"FileVersion": "2.0.0",
 			"ProductVersion": "2.0.0",
 			"CompanyName": "Richard's Blogs",
-			"FileDescription": "Lost Realms: Wildsong - a living-world elemental flight adventure.",
+			"FileDescription": "Mnemorinne: The World We Left Behind - a living-world elemental flight adventure.",
 			"LegalCopyright": "(c) 2026, Richard's Blogs",
-			"ProductName": "Lost Realms",
+			"ProductName": "Mnemorinne",
 			"Comments": "Built with Go, Wails v3, TypeScript and PixiJS."
 		}
 	}

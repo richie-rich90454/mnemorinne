@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping make Lost Realms: Wildsong better. Please fill in as much as you can; clips and exact steps help the most.
+        Thanks for helping make Mnemorinne: The World We Left Behind better. Please fill in as much as you can; clips and exact steps help the most.
 
-        Do not use this form for security vulnerabilities. Report those privately through [GitHub Security Advisories](https://github.com/richie-rich90454/lost-realms/security/advisories/new) as described in [SECURITY.md](https://github.com/richie-rich90454/lost-realms/blob/main/SECURITY.md).
+        Do not use this form for security vulnerabilities. Report those privately through [GitHub Security Advisories](https://github.com/richie-rich90454/mnemorinne/security/advisories/new) as described in [SECURITY.md](https://github.com/richie-rich90454/mnemorinne/blob/main/SECURITY.md).
 
   - type: textarea
     id: what-happened
@@ -42,7 +42,7 @@ body:
     attributes:
       label: Where did it happen?
       options:
-        - Browser (GitHub Pages / web build)
+        - "Browser (GitHub Pages: richie-rich90454.github.io/mnemorinne)"
         - Static build (dist/)
         - Standard Go server (go build .)
         - Wails server mode
@@ -59,6 +59,13 @@ body:
       placeholder: e.g. Chrome 142 on Windows 11, Safari on iPhone 16, or Wails desktop on Ubuntu 24.04
     validations:
       required: true
+
+  - type: textarea
+    id: saves
+    attributes:
+      label: Saves
+      description: If the bug involves progress, mention whether you started fresh or loaded a save from the Lost Realms era (they migrate into mnemorinne.save.v3).
+      placeholder: e.g. fresh save, or legacy Lost Realms save present and migrated
 
   - type: input
     id: refresh-rate

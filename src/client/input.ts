@@ -6,6 +6,8 @@ export interface InputSample{
 	left: boolean;
 	right: boolean;
 	weave: boolean;
+	/** World-space Y the collector should chase while pointer/touch steering is active. */
+	directY: number | null;
 }
 
 export type BindAction = keyof KeyBindings;
@@ -19,12 +21,18 @@ export class InputManager{
 	onKonami?: () => void;
 	onPauseKey?: () => void;
 
+	/** Story/showcase: fly the collector directly with mouse drag or touch drag (old swipe feel, smoother). */
+	directSteer = false;
 	private readonly down = new Set<string>();
 	private mouseLeft = false;
+	private pointerEl: HTMLElement | null = null;
+	private pointerY: number | null = null;
+	private steerTouches = new Map<number, {x: number; y: number; t: number; moved: boolean; right: boolean}>();
 	private rightTouches = new Map<number, {x: number; y: number; t: number; diving: boolean}>();
 	private leftTouches = new Set<number>();
 	private btnDive = false;
 	private weaveQueued = false;
+	private soarTapQueued = false;
 	private toggleOn = false;
 	private prevSoarRaw = false;
 	private konamiPos = 0;
@@ -42,6 +50,7 @@ export class InputManager{
 	}
 
 	attachPointer(el: HTMLElement): void{
+		this.pointerEl = el;
 		el.addEventListener("contextmenu", e => e.preventDefault());
 		el.addEventListener("pointerdown", e => this.onPointerDown(e));
 		el.addEventListener("pointermove", e => this.onPointerMove(e));
@@ -71,11 +80,23 @@ export class InputManager{
 	clearAll(): void{
 		this.down.clear();
 		this.mouseLeft = false;
+		this.pointerY = null;
+		this.steerTouches.clear();
 		this.rightTouches.clear();
 		this.leftTouches.clear();
 		this.btnDive = false;
+		this.soarTapQueued = false;
 		this.toggleOn = false;
 		this.prevSoarRaw = false;
+	}
+
+	/** Maps a pointer position over the canvas to the world's playable Y band (110..790). */
+	private pointerToWorldY(e: PointerEvent): number | null{
+		if (!this.pointerEl) return null;
+		const rect = this.pointerEl.getBoundingClientRect();
+		if (rect.height <= 0) return null;
+		const frac = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+		return 110 + frac * 680;
 	}
 
 	private isTypingTarget(t: EventTarget | null): boolean{
@@ -113,6 +134,7 @@ export class InputManager{
 		}
 		this.down.add(e.code);
 		if (this.enabled){
+			if (!e.repeat && (e.code === this.keys.soar || e.code === "KeyW" || e.code === "ArrowUp")) this.soarTapQueued = true;
 			if (!e.repeat && (e.code === this.keys.weave || e.code === "KeyR")) this.weaveQueued = true;
 			if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
 		}
@@ -125,12 +147,22 @@ export class InputManager{
 	private onPointerDown(e: PointerEvent): void{
 		if (this.capture) return;
 		if (e.pointerType === "mouse"){
-			if (e.button === 0) this.mouseLeft = true;
-			else if (e.button === 2) this.weaveQueued = true;
+			if (e.button === 0){
+				this.mouseLeft = true;
+				this.pointerY = this.pointerToWorldY(e);
+				if (this.directSteer){
+					try{ (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }catch{ /* optional */ }
+				}
+			} else if (e.button === 2) this.weaveQueued = true;
 			return;
 		}
 		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
+		if (this.directSteer){
+			this.pointerY = this.pointerToWorldY(e);
+			this.steerTouches.set(e.pointerId, {x: e.clientX, y: e.clientY, t: performance.now(), moved: false, right: frac >= 0.6});
+			return;
+		}
 		if (frac < 0.6){
 			this.leftTouches.add(e.pointerId);
 		} else {
@@ -139,6 +171,16 @@ export class InputManager{
 	}
 
 	private onPointerMove(e: PointerEvent): void{
+		if (e.pointerType === "mouse"){
+			if (this.mouseLeft) this.pointerY = this.pointerToWorldY(e);
+			return;
+		}
+		const st = this.steerTouches.get(e.pointerId);
+		if (st){
+			if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) st.moved = true;
+			this.pointerY = this.pointerToWorldY(e);
+			return;
+		}
 		const r = this.rightTouches.get(e.pointerId);
 		if (!r) return;
 		if (!r.diving && e.clientY - r.y > 26) r.diving = true;
@@ -146,7 +188,17 @@ export class InputManager{
 
 	private onPointerUp(e: PointerEvent, cancelled: boolean): void{
 		if (e.pointerType === "mouse"){
-			if (e.button === 0) this.mouseLeft = false;
+			if (e.button === 0){
+				this.mouseLeft = false;
+				this.pointerY = null;
+			}
+			return;
+		}
+		const st = this.steerTouches.get(e.pointerId);
+		if (st){
+			this.steerTouches.delete(e.pointerId);
+			if (!cancelled && st.right && !st.moved && performance.now() - st.t < 450) this.weaveQueued = true;
+			if (this.steerTouches.size === 0) this.pointerY = null;
 			return;
 		}
 		this.leftTouches.delete(e.pointerId);
@@ -195,21 +247,31 @@ export class InputManager{
 		const keyDive = this.down.has(this.keys.dive) || this.down.has("ArrowDown");
 		let divingTouch = this.btnDive;
 		for (const r of this.rightTouches.values()) if (r.diving) divingTouch = true;
-		const soarRaw = this.enabled && (keySoar || this.mouseLeft || this.leftTouches.size > 0 || gp.soar);
+		const steering = this.enabled && this.directSteer;
+		let directY: number | null = null;
+		if (steering && this.pointerY !== null && (this.mouseLeft || this.steerTouches.size > 0)){
+			directY = this.pointerY;
+		}
+		const soarRaw = this.enabled && (steering
+			? (keySoar || gp.soar)
+			: (keySoar || this.mouseLeft || this.leftTouches.size > 0 || gp.soar));
 		const diveRaw = this.enabled && (keyDive || divingTouch || gp.dive);
 		const leftRaw = this.enabled && (this.down.has("KeyA") || this.down.has("ArrowLeft") || gp.left);
 		const rightRaw = this.enabled && (this.down.has("KeyD") || this.down.has("ArrowRight") || gp.right);
 		let soar: boolean;
 		if (this.soarMode === "toggle"){
-			if (soarRaw && !this.prevSoarRaw) this.toggleOn = !this.toggleOn;
+			// Use a queued keydown edge so a tap shorter than one frame still flips toggle mode.
+			const pressed = this.soarTapQueued || (soarRaw && !this.prevSoarRaw);
+			if (pressed) this.toggleOn = !this.toggleOn;
 			soar = this.enabled && this.toggleOn;
 		} else {
 			soar = soarRaw;
 			this.toggleOn = false;
 		}
+		this.soarTapQueued = false;
 		this.prevSoarRaw = soarRaw;
 		const weave = this.enabled && (this.weaveQueued || gp.weave);
 		this.weaveQueued = false;
-		return {soar, dive: diveRaw, left: leftRaw, right: rightRaw, weave};
+		return {soar, dive: diveRaw, left: leftRaw, right: rightRaw, weave, directY};
 	}
 }

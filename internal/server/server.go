@@ -1,4 +1,4 @@
-// Package server exposes the Lost Realms: Wildsong HTTP API, shareable result cards,
+// Package server exposes the Mnemorinne: The World We Left Behind HTTP API, shareable result cards,
 // and static dist/ hosting using only the Go standard library.
 package server
 
@@ -15,12 +15,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/richie-rich90454/lost-realms/internal/gamecore"
-	"github.com/richie-rich90454/lost-realms/internal/store"
+	"github.com/richie-rich90454/mnemorinne/internal/gamecore"
+	"github.com/richie-rich90454/mnemorinne/internal/store"
 )
 
 // DefaultRepoURL is the project repository linked from cards and share pages.
-const DefaultRepoURL = "https://github.com/richie-rich90454/lost-realms"
+const DefaultRepoURL = "https://github.com/richie-rich90454/mnemorinne"
 
 const (
 	defaultRateLimitPerMinute = 60
@@ -407,6 +407,8 @@ func (s *Server) handleSubmitScore(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, store.ErrTrialFull):
 			writeError(w, http.StatusConflict, "trial leaderboard is full")
+		case errors.Is(err, store.ErrStoreFull):
+			writeError(w, http.StatusInsufficientStorage, "leaderboard storage is full")
 		case errors.Is(err, store.ErrInvalidName), errors.Is(err, store.ErrInvalidTrialID),
 			errors.Is(err, store.ErrInvalidScore), errors.Is(err, store.ErrInvalidCount),
 			errors.Is(err, store.ErrInvalidCreated):
@@ -523,7 +525,7 @@ func seedForTrialID(trialID string, provided *uint32) (uint32, error) {
 
 func fallbackSeed(trialID string) uint32 {
 	h := uint32(2166136261)
-	key := "lost-realms-trial-" + trialID
+	key := "mnemorinne-trial-" + trialID
 	for i := 0; i < len(key); i++ {
 		h ^= uint32(key[i])
 		h *= 16777619

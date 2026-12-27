@@ -4,10 +4,10 @@
 
 | Version | Supported |
 |---|---|
-| `2.x` (Lost Realms: Wildsong, `main`) | Yes |
+| `2.x` (Mnemorinne: The World We Left Behind, `main`) | Yes |
 | `1.x` (original hackathon prototype) | No |
 
-Only the latest `2.x` code on `main` and the most recent tagged release receive fixes.
+Only the latest `2.x` code on `main` and the most recent tagged release receive fixes. The `2.x` line was previously published under the working name Lost Realms: Wildsong.
 
 ## Reporting a vulnerability
 
@@ -15,7 +15,7 @@ Please do not open a public issue, discussion, or pull request for a security pr
 
 Report it privately through GitHub Security Advisories:
 
-1. Go to the [Security tab](https://github.com/richie-rich90454/lost-realms/security/advisories/new) of the repository.
+1. Go to the [Security tab](https://github.com/richie-rich90454/mnemorinne/security/advisories/new) of the repository.
 2. Click **Report a vulnerability**.
 3. Include:
    - a description of the issue and its impact,
@@ -40,7 +40,7 @@ This is a volunteer-maintained open-source project. There is no formal SLA and n
   - crashes, panics, or unbounded resource use reachable from an unauthenticated request;
   - cache poisoning or incorrect cache headers on server responses.
 - **Share surface** (`/share/result`, `/api/v1/card.svg`): cross-site scripting or HTML/SVG/meta-attribute injection through `name`, `score`, `trial`, or `realm`; injection through the `Host` header or `X-Forwarded-Proto` into generated URLs; missing or bypassable `X-Content-Type-Options: nosniff` or referrer policy on these endpoints.
-- **Persistence**: corrupting, truncating, or losing stored leaderboard entries through normal or concurrent API use; recovering data that should not be stored in the leaderboard file.
+- **Persistence**: corrupting, truncating, or losing stored leaderboard entries through normal or concurrent API use; recovering data that should not be stored in the leaderboard file. In the client, losing local progress during save migration (`mnemorinne.save.v3` from the legacy `lostrealms.save.*` aliases), reading or writing outside the documented save and recovery keys, or losing a corrupt save that should have been preserved under `mnemorinne.save.recovery.<timestamp>`.
 - **Wails targets** (`app_wails.go`, `app_wails_server.go`, `assets_wails.go`, `internal/app`): issues in embedded asset serving, the API middleware boundary in Wails server mode, or the native service exposed to the WebView (platform info, haptics).
 - **Build and dependencies**: a realistic, exploitable issue in a pinned dependency, the Dockerfiles, or the CI/release workflows (for example, a workflow that could be made to publish unreviewed artifacts or leak secrets). Note that CI and release workflows do not currently run with repository write tokens except the release publish job, which only runs for tags and manual dispatches.
 

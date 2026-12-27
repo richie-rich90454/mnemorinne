@@ -1,6 +1,6 @@
 //go:build !wails
 
-// Command lost-realms is the standard pure-Go server for Lost Realms: Wildsong.
+// Command mnemorinne is the standard pure-Go server for Mnemorinne: The World We Left Behind.
 // It serves the existing static dist/ directory plus the optional /api/v1
 // endpoints, needs no GUI or CGO dependencies, and preserves the original
 // deployment contract (PORT, cache headers, unknown-path redirect to /).
@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/richie-rich90454/lost-realms/internal/server"
+	"github.com/richie-rich90454/mnemorinne/internal/server"
 )
 
 // version is overridden at release time with -ldflags "-X main.version=...".
@@ -49,12 +49,12 @@ func main() {
 	api, err := server.New(server.Config{
 		DistDir:            envOr("DIST_DIR", "./dist"),
 		StorePath:          envOr("LEADERBOARD_PATH", "./data/leaderboard.json"),
-		RepoURL:            envOr("REPO_URL", "https://github.com/richie-rich90454/lost-realms"),
+		RepoURL:            envOr("REPO_URL", "https://github.com/richie-rich90454/mnemorinne"),
 		AllowedOrigins:     allowedOrigins(),
 		RateLimitPerMinute: 120,
 	})
 	if err != nil {
-		log.Fatalf("Failed to start Lost Realms server: %v", err)
+		log.Fatalf("Failed to start Mnemorinne server: %v", err)
 	}
 	defer api.Close()
 
@@ -69,7 +69,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("Lost Realms v%s server listening on http://localhost%s", version, addr)
+		log.Printf("Mnemorinne v%s server listening on http://localhost%s", version, addr)
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("Server error: %v", err)
 		}

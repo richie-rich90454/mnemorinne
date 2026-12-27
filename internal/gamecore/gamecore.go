@@ -1,4 +1,4 @@
-// Package gamecore holds the pure-Go, deterministic rules for Lost Realms: Wildsong
+// Package gamecore holds the pure-Go, deterministic rules for Mnemorinne: The World We Left Behind
 // that the online server verifies: elemental reactions, daily seeds, and the Trial simulator.
 package gamecore
 
@@ -97,7 +97,7 @@ func fnv1a32(s string) uint32 {
 
 // SeedForDate derives the stable, non-zero seed for a UTC calendar date (YYYY-MM-DD).
 func SeedForDate(date time.Time) uint32 {
-	return fnv1a32("lost-realms-daily-" + date.UTC().Format("2006-01-02"))
+	return fnv1a32("mnemorinne-daily-" + date.UTC().Format("2006-01-02"))
 }
 
 // DailyTrial returns the UTC daily trial ID ("daily-YYYY-MM-DD") and its seed for now.

@@ -10,7 +10,7 @@ import type {AudioEngine} from "./audio";
 import {iconSvg, starIcon} from "./icons";
 import type {BindAction, InputManager} from "./input";
 
-export type Mode = "boot" | "title" | "story" | "showcase" | "trial";
+export type Mode = "boot" | "title" | "story" | "showcase" | "trial" | "arcade";
 export type AtlasTab = "atlas" | "songbook" | "guide";
 
 export interface RealmHudInfo{
@@ -80,7 +80,7 @@ export interface UiBridge{
 	readonly save: SaveData;
 	getMode(): Mode;
 	currentRealmId(): string | null;
-	titleAction(action: "continue" | "new" | "trials" | "showcase" | "atlas" | "settings" | "photo"): void;
+	titleAction(action: "continue" | "new" | "classic" | "rush" | "endless" | "trials" | "showcase" | "atlas" | "settings" | "photo"): void;
 	onOldWays(): void;
 	fastTravel(realmId: string): void;
 	setTrail(trail: TrailId): void;
@@ -159,7 +159,6 @@ export class GameUI{
 	private photoHintTimer: number | null = null;
 	private hushTimer: number | null = null;
 	private sigilSeq: string[] = [];
-	private titleShown = false;
 
 	private readonly modalRoot = $("modal-root");
 	private readonly modalPanel = $("modal-panel");
@@ -188,8 +187,39 @@ export class GameUI{
 		this.wireModal();
 		this.wireTouchAndOverlays();
 		this.wireEscape();
+		this.wireHudToggle();
+		this.syncHeaderHeight();
 		this.modalRoot.setAttribute("aria-hidden", "true");
 		this.reactionEl.setAttribute("aria-hidden", "true");
+	}
+
+	/** Keeps overlay offsets (HUD, banner, modals, float HUD) aligned with the solid header bar. */
+	private syncHeaderHeight(): void{
+		const header = document.querySelector<HTMLElement>(".site-header");
+		if (!header) return;
+		const apply = (): void => {
+			const h = Math.ceil(header.getBoundingClientRect().height);
+			if (h > 0) document.documentElement.style.setProperty("--header-h", `${h}px`);
+		};
+		apply();
+		if (typeof ResizeObserver === "function") new ResizeObserver(apply).observe(header);
+		window.addEventListener("resize", apply);
+		window.addEventListener("load", apply);
+	}
+
+	private wireHudToggle(): void{
+		const toggle = $("hud-toggle");
+		// On touch screens the journey panel starts as a compact chip so it never crowds the flight.
+		const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+		if (coarse){
+			this.hudEl.classList.add("is-collapsed");
+			toggle.setAttribute("aria-expanded", "false");
+		}
+		toggle.addEventListener("click", () => {
+			const collapsed = this.hudEl.classList.toggle("is-collapsed");
+			toggle.setAttribute("aria-expanded", String(!collapsed));
+			this.host?.audio.sfx("ui");
+		});
 	}
 
 	attach(host: UiBridge): void{
@@ -264,6 +294,9 @@ export class GameUI{
 			this.host.audio.sfx("ui");
 			this.host.titleAction("new");
 		});
+		$("btn-classic").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("classic"); });
+		$("btn-rush").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("rush"); });
+		$("btn-endless").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("endless"); });
 		$("btn-trials").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("trials"); });
 		$("btn-showcase").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("showcase"); });
 		$("btn-atlas").addEventListener("click", () => { this.host.audio.sfx("ui"); this.host.titleAction("atlas"); });
@@ -280,7 +313,7 @@ export class GameUI{
 		const started = s.started;
 		label.textContent = started ? t("title.continue") : t("title.begin");
 		(arrow as HTMLElement).style.display = started ? "" : "none";
-		primary.setAttribute("aria-label", `${label.textContent} — Lost Realms: Wildsong`);
+		primary.setAttribute("aria-label", `${label.textContent} — ${t("brand.title")}`);
 		$("btn-new").classList.toggle("is-hidden", !started);
 		$("btn-new").setAttribute("aria-hidden", started ? "false" : "true");
 		this.constellationEl.querySelectorAll<HTMLButtonElement>("[data-sigil]").forEach(b => {
@@ -298,17 +331,18 @@ export class GameUI{
 		document.body.dataset.mode = mode;
 		this.hudEl.classList.toggle("is-hidden", !hudVisible);
 		this.trialHudEl.classList.toggle("is-hidden", !trialVisible);
-		if (mode === "title" && !this.titleShown){
-			this.titleShown = true;
+		if (mode === "title"){
+			// Resets and returns from modals can land here while the document is already in title
+			// mode, so the primary button needs an unconditional refresh.
 			this.refreshTitle();
 		}
-		if (mode !== "title") this.titleShown = false;
 	}
 
 	applyLanguage(rerender = true): void{
 		applyStaticI18n(document);
 		document.documentElement.lang = getLanguage() === "zh" ? "zh-CN" : "en";
 		document.title = t("doc.title");
+		$("hud-toggle").setAttribute("aria-label", t("hud.toggle"));
 		this.refreshTitle();
 		this.refreshKeyLabels();
 		this.lastAuraKey = "";
@@ -329,7 +363,6 @@ export class GameUI{
 		if (!this.host) return;
 		const keys = this.host.save.settings.keys;
 		$("aura-key").textContent = keyLabel(keys.weave);
-		$("hud-hint-soar").textContent = keyLabel(keys.soar);
 		$("hud-hint-weave").textContent = keyLabel(keys.weave);
 	}
 
@@ -377,6 +410,8 @@ export class GameUI{
 		if (sealsKey !== this.lastSealsKey){
 			this.lastSealsKey = sealsKey;
 			const container = $("hud-seals");
+			const row = document.getElementById("hud-seals-row");
+			if (row) row.style.display = info.seals.length === 0 ? "none" : "";
 			if (info.seals.length === 0){
 				container.style.display = "none";
 			} else {
@@ -893,7 +928,7 @@ export class GameUI{
 				<span class="stat-chip">${esc(t("atlas.pagesFound"))} <b>${save.pages.length}/${PAGES.length}</b></span>
 			</div>
 			<h3 class="section-title">${esc(t("atlas.reactions"))} · ${esc(t("atlas.reactionPairs"))}<span class="count">${FIRST_ORDER_REACTIONS.length}</span></h3>
-			<p class="atlas-hint" style="margin:-.25rem 0 .55rem">${esc(t("atlas.help"))}</p>
+			<p class="atlas-hint atlas-help">${esc(t("atlas.help"))}</p>
 			<div class="reaction-grid">${FIRST_ORDER_REACTIONS.map(r => card(r.name)).join("")}</div>
 			<h3 class="section-title">${esc(t("atlas.blooms"))}<span class="count">${BLOOM_REACTIONS.length}</span></h3>
 			<div class="reaction-grid">${BLOOM_REACTIONS.map(r => card(r.name)).join("")}</div>
@@ -912,13 +947,15 @@ export class GameUI{
 				<div class="guide-card"><h3>${esc(t("atlas.blooms"))}</h3><p>${esc(t("guide.hushBody"))}</p></div>
 				<div class="guide-card">
 					<h3>${esc(t("guide.controls"))}</h3>
+					<p>${esc(t("ctrl.story"))}</p>
+					<p>${esc(t("ctrl.trial"))}</p>
 					<div class="key-row"><span>${esc(t("ctrl.soar"))}</span><span><kbd>${esc(keyLabel(keys.soar))}</kbd><kbd>W</kbd><kbd>↑</kbd></span></div>
 					<div class="key-row"><span>${esc(t("ctrl.dive"))}</span><span><kbd>${esc(keyLabel(keys.dive))}</kbd><kbd>↓</kbd></span></div>
 					<div class="key-row"><span>${esc(t("ctrl.weave"))}</span><span><kbd>${esc(keyLabel(keys.weave))}</kbd><kbd>${esc(keyLabel("KeyR"))}</kbd></span></div>
 					<div class="key-row"><span>${esc(t("ctrl.speed"))}</span><span><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></span></div>
 					<div class="key-row"><span>${esc(t("guide.keys"))}</span><span><kbd>Esc</kbd></span></div>
 				</div>
-				<div class="guide-card"><h3>${esc(t("ctrl.gamepad"))}</h3><p>${esc(t("ctrl.touch"))}</p></div>
+				<div class="guide-card"><h3>${esc(t("ctrl.gamepad"))}</h3><p>${esc(t("ctrl.touch"))}</p><p>${esc(t("ctrl.gamepadBody"))}</p></div>
 			</div>`;
 	}
 
@@ -993,14 +1030,14 @@ export class GameUI{
 							</div></div>
 						</div>
 					</section>
-					<section class="set-card" aria-label="${esc(t("settings.reset"))}">
+					<section class="set-card set-card-wide" aria-label="${esc(t("settings.reset"))}">
 						<h3>${esc(t("settings.reset"))}</h3>
-						<p class="set-hint" style="margin-bottom:.5rem">${esc(t("settings.resetHint"))}</p>
-						<div class="set-row" style="border-bottom:none;padding-bottom:0">
+						<p class="set-hint set-note">${esc(t("settings.resetHint"))}</p>
+						<div class="set-row is-last">
 							<div class="set-label"><span class="lbl">${esc(t("settings.resetJourney"))}</span></div>
 							<div class="set-control"><button type="button" class="btn btn-ghost btn-small" data-action="reset-journey">${esc(t("settings.resetJourney"))}</button></div>
 						</div>
-						<div class="set-row" style="border-bottom:none">
+						<div class="set-row is-last">
 							<div class="set-label"><span class="lbl">${esc(t("settings.resetAll"))}</span></div>
 							<div class="set-control"><button type="button" class="btn btn-danger btn-small" data-action="reset-all">${esc(t("settings.resetAll"))}</button></div>
 						</div>
@@ -1040,18 +1077,18 @@ export class GameUI{
 	private htmlPause(): string{
 		const mode = this.host.getMode();
 		const isTrial = mode === "trial";
-		const item = (action: string, titleKey: string, desc: string, primary = false): string =>
-			`<button type="button" class="pause-item ${primary ? "is-primary" : ""}" data-action="${action}"><strong>${esc(t(titleKey))}</strong><span>${esc(desc)}</span></button>`;
-		return `${this.headerHtml(t("pause.title"), t("pause.title"), t("pause.subtitle"))}
+		const item = (action: string, titleKey: string, descKey: string, primary = false): string =>
+			`<button type="button" class="pause-item ${primary ? "is-primary" : ""}" data-action="${action}"><strong>${esc(t(titleKey))}</strong><span>${esc(t(descKey))}</span></button>`;
+		return `${this.headerHtml(t("hud.journey"), t("pause.title"), t("pause.subtitle"))}
 			<div class="m-body">
 				<div class="pause-grid">
 					${isTrial
-						? item("pause-resume", "pause.resume", t("trial.rules"), true) + item("pause-leave-trial", "pause.leaveTrial", t("trial.resultTitle"))
-						: item("pause-resume", "pause.resume", t("title.tagline"), true)
-							+ item("pause-atlas", "pause.atlas", t("atlas.subtitle"))
-							+ item("pause-settings", "pause.settings", t("settings.resetHint"))
-							+ item("pause-photo", "pause.photo", t("photo.hint"))
-							+ item("pause-title", "pause.titleBtn", t("settings.resetHint"))}
+						? item("pause-resume", "pause.resume", "pause.resumeTrialDesc", true) + item("pause-leave-trial", "pause.leaveTrial", "pause.leaveTrialDesc")
+						: item("pause-resume", "pause.resume", "pause.resumeDesc", true)
+							+ item("pause-atlas", "pause.atlas", "atlas.subtitle")
+							+ item("pause-settings", "pause.settings", "pause.settingsDesc")
+							+ item("pause-photo", "pause.photo", "photo.hint")
+							+ item("pause-title", "pause.titleBtn", "pause.titleDesc")}
 				</div>
 			</div>
 			${isTrial ? "" : `<footer class="m-foot"><span class="foot-spacer">${esc(t("settings.resetHint"))}</span></footer>`}`;
@@ -1091,7 +1128,7 @@ export class GameUI{
 						<h3>${esc(t("trial.daily"))}</h3>
 						<span class="pill-status ${d.online ? "is-online" : "is-offline"}">${esc(t(d.online ? "trial.online" : "trial.offline"))}</span>
 						<div class="trial-meta">${esc(t("trial.dailyInfo", {date: d.daily.date, seed: dailySeed}))}</div>
-						<div class="trial-meta">${esc(t("trial.best"))}: <strong style="color:var(--gold-bright)">${dailyBest === null ? t("trial.none") : dailyBest}</strong></div>
+						<div class="trial-meta">${esc(t("trial.best"))}: <strong class="gold-strong">${dailyBest === null ? t("trial.none") : dailyBest}</strong></div>
 						<div class="trial-meta">${esc(t("trial.rules"))}</div>
 						<div><button type="button" class="btn btn-primary btn-small" data-action="trial-start-daily" data-autofocus>${esc(t("trial.startDaily"))} →</button></div>
 					</section>
@@ -1099,7 +1136,7 @@ export class GameUI{
 						<h3>${esc(t("trial.free"))}</h3>
 						<div class="trial-meta">${esc(t("trial.freeSeedHint"))}</div>
 						<div class="trial-form">
-							<div class="field" style="flex:1 1 140px">
+							<div class="field field-grow">
 								<label for="trial-seed">${esc(t("trial.seed"))}</label>
 								<input id="trial-seed" type="number" min="1" max="4294967295" step="1" inputmode="numeric" value="${this.freeSeed}">
 							</div>
@@ -1108,9 +1145,9 @@ export class GameUI{
 						<div><button type="button" class="btn btn-ghost btn-small" data-action="trial-start-free">${esc(t("trial.startFree"))} →</button></div>
 					</section>
 				</div>
-				<div class="trial-grid" style="margin-top:.8rem">
+				<div class="trial-grid trial-grid-lower">
 					<section class="trial-card" aria-label="${esc(t("trial.leaderboard"))}">
-						<h3 style="font-size:1.2rem">${esc(t("trial.leaderboard"))} <span class="tc-kicker">${esc(t(d.boardScope === "online" ? "trial.onlineBoard" : "trial.localBoard"))}</span></h3>
+						<h3 class="trial-card-title">${esc(t("trial.leaderboard"))} <span class="tc-kicker">${esc(t(d.boardScope === "online" ? "trial.onlineBoard" : "trial.localBoard"))}</span></h3>
 						${d.loading ? `<div class="board-empty">${esc(t("trial.loadingBoard"))}</div>` : this.boardHtml(d.board.slice(0, 10))}
 						${d.notice ? `<div class="trial-meta">${esc(d.notice)}</div>` : ""}
 					</section>
@@ -1154,7 +1191,7 @@ export class GameUI{
 					<div class="rx-chips">${chips}</div>
 					<div class="result-columns">
 						<section class="trial-card" aria-label="${esc(t("trial.leaderboard"))}">
-							<h3 style="font-size:1.2rem">${esc(t("trial.leaderboard"))} <span class="tc-kicker">${esc(t(d.boardScope === "online" ? "trial.onlineBoard" : "trial.localBoard"))}</span></h3>
+							<h3 class="trial-card-title">${esc(t("trial.leaderboard"))} <span class="tc-kicker">${esc(t(d.boardScope === "online" ? "trial.onlineBoard" : "trial.localBoard"))}</span></h3>
 							${this.boardHtml(d.board.slice(0, 10), d.playerName)}
 						</section>
 						<section class="trial-card">
@@ -1167,7 +1204,7 @@ export class GameUI{
 			<footer class="m-foot">
 				<button type="button" class="btn btn-ghost btn-small" data-action="trial-title">${esc(t("trial.backToTitle"))}</button>
 				<button type="button" class="btn btn-ghost btn-small" data-action="trial-lobby">${esc(t("trial.backToLobby"))}</button>
-				<span style="flex:1"></span>
+				<span class="foot-gap"></span>
 				<button type="button" class="btn btn-ghost btn-small" data-action="trial-share">${esc(t("trial.share"))}</button>
 				<button type="button" class="btn btn-primary btn-small" data-action="trial-replay" data-autofocus>${esc(t("trial.replay"))} →</button>
 			</footer>`;

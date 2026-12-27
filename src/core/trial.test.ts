@@ -90,7 +90,7 @@ describe("trial geometry and inputs", () => {
 		expect(d1.seed).not.toBe(d3.seed);
 		expect(d1.seed).not.toBe(0);
 		// Same derivation as the Go core's SeedForDate so offline and online dailies share a seed.
-		expect(d1.seed).toBe(hashString("lost-realms-daily-2026-12-27"));
+		expect(d1.seed).toBe(hashString("mnemorinne-daily-2026-12-27"));
 	});
 });
 
