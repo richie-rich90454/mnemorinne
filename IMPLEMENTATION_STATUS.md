@@ -2,7 +2,7 @@
 
 Status snapshot for the rename from Lost Realms: Wildsong to **Mnemorinne: The World We Left Behind**. This file separates what is verified in the repository from what still needs a final run, and from what needs an account, credential, or hardware outside the repository. Rules live in [REBRANDING.md](REBRANDING.md); the identifier inventory and residual-string list live in [RENAME_AUDIT.md](RENAME_AUDIT.md).
 
-Snapshot date: 2026-12-27 (final local verification plus CI and Pages runs on `main` at `b0c70f3`). Legend: **Verified** = confirmed by static inspection or a recorded local/CI test or build run; **Pending** = implemented but needs a tag, manual action, or external setup; **Externally blocked** = requires GitHub settings, accounts, credentials, DNS, or physical hardware.
+Snapshot date: 2026-12-27 (final local verification plus CI and Pages runs on `main` at `7fa9197`). Legend: **Verified** = confirmed by static inspection or a recorded local/CI test or build run; **Pending** = implemented but needs a tag, manual action, or external setup; **Externally blocked** = requires GitHub settings, accounts, credentials, DNS, or physical hardware.
 
 ## Completion checklist
 
@@ -54,14 +54,14 @@ Snapshot date: 2026-12-27 (final local verification plus CI and Pages runs on `m
 | Wails server-mode build + smoke | Verified | `bin/mnemorinne-wails-server.exe`; `/health`, `/`, `/rules.html`, `/api/v1/daily` all 200 |
 | Wails desktop build + launch smoke | Verified | `wails3 build` passed; `bin/mnemorinne.exe` launched and stayed alive |
 | Android debug APK build | Verified | `wails3 task android:build` + `android:assemble:apk` passed; `bin/mnemorinne.apk` produced |
-| CI green on `main` (web, e2e, go, server, android) | Verified | [CI run 52060133656](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133656) on `b0c70f3`: all 5 jobs passed (web 18s, go 26s, android 2m19s, server 34s, Playwright 3m46s) |
-| Pages deploy serving the new build | Verified | [Deploy run 52060133658](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133658) passed; live `https://richie-rich90454.github.io/mnemorinne/` returns 200 with classic UI + Classic/Reaction Rush/Endless buttons, `rules.html` modes copy, and `sw.js` cache prefix `mnemorinne-` |
+| CI green on `main` (web, e2e, go, server, android) | Verified | [CI run 52062572477](https://github.com/richie-rich90454/mnemorinne/actions/runs/52062572477) on `7fa9197`: all 5 jobs passed (web 29s, go 19s, android 2m35s, server 23s, Playwright 4m31s) |
+| Pages deploy serving the new build | Verified | [Deploy run 52062572479](https://github.com/richie-rich90454/mnemorinne/actions/runs/52062572479) passed; live `https://richie-rich90454.github.io/mnemorinne/` returns 200 with classic UI + Classic/Reaction Rush/Endless buttons, `rules.html` modes copy, and `sw.js` cache prefix `mnemorinne-` |
 | Release run with new asset names, GHCR images, `SHA256SUMS.txt` | Pending tag / manual dispatch | `.github/workflows/release.yml` |
 | Pre-rebrand baseline (historical, not valid for the new commit) | Verified earlier (local, before rename) | Go tests, Vitest, Playwright E2E, `go build .`, Wails desktop/server smoke, Android debug APK build |
 
 ## Verification results (final local run, 2026-12-27)
 
-Local commands were run against the final working tree at `b0c70f3`; CI and Pages results are from the push of that commit.
+Local commands were run against the final working tree at `7fa9197`; CI and Pages results are from the push of that commit.
 
 | Check | Command | Result / counts | Notes |
 |---|---|---|---|
@@ -75,8 +75,8 @@ Local commands were run against the final working tree at `b0c70f3`; CI and Page
 | Wails server mode | `CGO_ENABLED=0 go build -tags "wails,server,production" -trimpath -o bin/mnemorinne-wails-server .` + smoke | Passed | `/health`, `/`, `/rules.html`, `/api/v1/daily` all 200 |
 | Wails desktop | `wails3 build` (v3.2.0) + launch smoke | Passed | Windows x64 binary `bin/mnemorinne.exe` built; process stayed alive during launch smoke |
 | Android debug APK | `wails3 task android:build && wails3 task android:assemble:apk` | Passed | `bin/mnemorinne.apk` (~41 MB, host-architecture x86_64 emulator debug build) |
-| CI run | GitHub Actions `ci.yml` on `b0c70f3` | Passed — [run 52060133656](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133656) | All 5 jobs green (web, go, android, server, Playwright) |
-| Pages deploy | GitHub Actions `deploy.yml`; live `https://richie-rich90454.github.io/mnemorinne/` | Passed — [run 52060133658](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133658) | Live 200: title, mode buttons, rules page modes copy, `sw.js` cache prefix `mnemorinne-` verified |
+| CI run | GitHub Actions `ci.yml` on `7fa9197` | Passed — [run 52062572477](https://github.com/richie-rich90454/mnemorinne/actions/runs/52062572477) | All 5 jobs green (web, go, android, server, Playwright) |
+| Pages deploy | GitHub Actions `deploy.yml`; live `https://richie-rich90454.github.io/mnemorinne/` | Passed — [run 52062572479](https://github.com/richie-rich90454/mnemorinne/actions/runs/52062572479) | Live 200: title, mode buttons, rules page modes copy, `sw.js` cache prefix `mnemorinne-` verified |
 | Residual scan | `rg -n --hidden ... "Lost Realms\|Wildsong\|lost-realms\|lostrealms\|lost_realms\|HackathonGame\|EB Garamond"` + `git grep` | Reviewed | Non-doc hits are limited to legacy save keys/tests, the preserved `hackathon_game.mid` theme and comments naming the original Hackathon Game; docs hits are historical/rebrand/audit references |
 | Release dry run (optional before a real tag) | `release.yml` via manual dispatch | Not run | Needs a tag/manual dispatch; verify new asset names, release body, GHCR names, `SHA256SUMS.txt` |
 
