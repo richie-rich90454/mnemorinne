@@ -152,7 +152,7 @@ Already in the repository (applied in the rebrand commit):
 Manual actions on GitHub / release (owner):
 
 - Upload the social preview image (Settings → General → Social preview, 1280x640 PNG from `.github/social-preview.png`). GitHub has no API for this; it is a manual upload.
-- Confirm the Pages deployment from `main` serves `https://richie-rich90454.github.io/mnemorinne/` after the rebrand commit is pushed; old Pages URLs redirect after the repository rename.
+- Pages is deployed from `main` by GitHub Actions and `https://richie-rich90454.github.io/mnemorinne/` is live; old Pages URLs redirect after the repository rename.
 - Check that the GHCR package names follow the new repository (`ghcr.io/richie-rich90454/mnemorinne`, `ghcr.io/richie-rich90454/mnemorinne-wails`) on the next tagged release.
 - Publish the first release under the new name and confirm the release body, asset names, and `SHA256SUMS.txt`.
 

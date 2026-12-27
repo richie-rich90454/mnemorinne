@@ -123,9 +123,9 @@ Earlier, pre-rebrand baseline (recorded in the previous README/roadmap) had pass
 | Wails desktop build + launch smoke | `wails3 build` (Windows, v3.2.0) | Passed; `bin/mnemorinne.exe` launched and stayed alive |
 | Android debug APK | `wails3 task android:build && wails3 task android:assemble:apk` | Passed; `bin/mnemorinne.apk` produced (host x86_64 emulator debug build) |
 | Residual old-name scan | `rg`/`git grep` for `Lost Realms\|Wildsong\|lost-realms\|lostrealms\|lost_realms\|HackathonGame\|EB Garamond` | Non-doc hits are only intentional legacy save keys/tests, the original `hackathon_game.mid` soundtrack references, and comments naming the original Hackathon Game theme; docs hits are historical/rebrand references listed below |
-| CI on `main` | `.github/workflows/ci.yml` (web, e2e, go, server, android) | Pending push — record run URL/status after pushing |
-| Deploy to Pages | `.github/workflows/deploy.yml` | Pending push — deploy runs from `main`; repository renamed and Pages source = GitHub Actions |
-| Release dry run (next `v*` tag or manual dispatch) | `.github/workflows/release.yml` | Not run — verify new asset names, release body, GHCR image names, `SHA256SUMS.txt` after push |
+| CI on `main` | `.github/workflows/ci.yml` (web, e2e, go, server, android) | Passed — [run 52060133656](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133656) on `b0c70f3`, all 5 jobs green |
+| Deploy to Pages | `.github/workflows/deploy.yml` | Passed — [run 52060133658](https://github.com/richie-rich90454/mnemorinne/actions/runs/52060133658); live `https://richie-rich90454.github.io/mnemorinne/` verified 200 (title, mode buttons, rules modes copy, `sw.js`) |
+| Release dry run (next `v*` tag or manual dispatch) | `.github/workflows/release.yml` | Not run — verify new asset names, release body, GHCR image names, `SHA256SUMS.txt` when cutting a release |
 
 ## Remaining old references and justifications
 
@@ -154,7 +154,7 @@ Everything else that is player-facing, packaged, published, or wired into a URL,
 | Rename GitHub repository to `mnemorinne`, update description, website, topics, and local remotes | Done (primary) | Renamed via `gh`; description, homepage `https://richie-rich90454.github.io/mnemorinne/`, 17 topics, and local `origin` updated; old URLs redirect |
 | Recapture `docs/media/hero.png` and `docs/media/gameplay.png`, refresh `.github/social-preview.png` | Done (primary) | Committed; hero/gameplay 1440×900, social preview 1280×640 |
 | Upload social preview image in GitHub Settings | Maintainer (manual) | File is ready in `.github/social-preview.png`; GitHub has no API for social preview |
-| Confirm Pages deployment from `main` at `https://richie-rich90454.github.io/mnemorinne/` | Maintainer / primary | Pages source = GitHub Actions; verify after push |
+| Confirm Pages deployment from `main` at `https://richie-rich90454.github.io/mnemorinne/` | Done (primary) | Deploy run 52060133658 passed; live URL verified 200 with the new build |
 | Enable Discussions so the issue chooser link resolves | Done (primary) | `hasDiscussionsEnabled: true` |
 | Signed Windows installer and macOS Developer ID signing/notarization | Maintainer | Requires certificates/accounts; current desktop builds are unsigned/ad-hoc |
 | Play Store / App Store release | Maintainer | Needs release keystore, Play Console / Apple Developer accounts; CI AAB is debug-keystore-signed and the iOS package is Simulator-only |
@@ -166,5 +166,6 @@ Everything else that is player-facing, packaged, published, or wired into a URL,
 ## Verified vs incomplete vs externally blocked
 
 - **Verified locally on the final tree:** old names removed from tracked source/config/tests/build/workflows except the deliberate compatibility references listed above; docs and community files updated; EB Garamond font files removed and unreferenced; new save key, legacy aliases, recovery prefix, seed prefixes, share defaults, `REPO_URL`, artifact names, and `package.json`/`go.mod` identifiers present; Story mode progression + Classic / Reaction Rush / Endless modes implemented with tests; `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test` (61/61), `pnpm test:e2e` (19/19), `gofmt`, `go vet`, `go test`, `actionlint`, standard and Wails server builds + smoke tests, Wails desktop build + launch smoke, and Android debug APK build all passed; screenshots and social preview recaptured.
-- **Pending after push:** CI run on `main`, Pages deploy at `https://richie-rich90454.github.io/mnemorinne/`, and the next release dry run with the new asset names.
-- **Externally blocked:** manual GitHub social-preview upload, signed installers/notarization, store publishing, custom domain, public API hosting, and physical-device/audio/gamepad/high-refresh testing.
+- **Verified on GitHub:** CI run 52060133656 passed all 5 jobs (web, go, android, server, Playwright) and Deploy run 52060133658 published `https://richie-rich90454.github.io/mnemorinne/` (live 200, new UI/modes/sw verified).
+- **Pending:** release dry run / first tagged release with the new asset names and GHCR images; manual GitHub social-preview upload.
+- **Externally blocked:** signed installers/notarization, store publishing, custom domain, public API hosting, and physical-device/audio/gamepad/high-refresh testing.
